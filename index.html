@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards — Physiopathologie M1</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THÈMES (CLAIR / SOMBRE)
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #3730a3;
+
+      --emerald: #10b981;
+      --emerald-soft: #d1fae5;
+      --emerald-text: #065f46;
+
+      --grade-A: #10b981;
+      --grade-A-bg: #d1fae5;
+      --grade-A-text: #065f46;
+
+      --grade-B: #0d9488;
+      --grade-B-bg: #ccfbf1;
+      --grade-B-text: #115e59;
+
+      --grade-C: #3b82f6;
+      --grade-C-bg: #dbeafe;
+      --grade-C-text: #1e40af;
+
+      --grade-D: #f59e0b;
+      --grade-D-bg: #fef3c7;
+      --grade-D-text: #92400e;
+
+      --grade-E: #f97316;
+      --grade-E-bg: #ffedd5;
+      --grade-E-text: #9a3412;
+
+      --grade-F: #ef4444;
+      --grade-F-bg: #fee2e2;
+      --grade-F-text: #991b1b;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #1e293b;
+      --bg-surface-2: #0f172a;
+      --bg-subtle: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --border-strong: #475569;
+
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-text: #c7d2fe;
+
+      --emerald-soft: rgba(16, 185, 129, 0.18);
+      --emerald-text: #6ee7b7;
+
+      --grade-A-bg: rgba(16, 185, 129, 0.2);
+      --grade-A-text: #6ee7b7;
+      --grade-B-bg: rgba(13, 148, 136, 0.22);
+      --grade-B-text: #5eead4;
+      --grade-C-bg: rgba(59, 130, 246, 0.22);
+      --grade-C-text: #93c5fd;
+      --grade-D-bg: rgba(245, 158, 11, 0.22);
+      --grade-D-text: #fcd34d;
+      --grade-E-bg: rgba(249, 115, 22, 0.22);
+      --grade-E-text: #fdba74;
+      --grade-F-bg: rgba(239, 68, 68, 0.22);
+      --grade-F-text: #fca5a5;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      transition: background-color var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       HEADER / TOP BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #0d9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       BOUTONS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-surface-2);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+
+    .btn-emerald:hover {
+      filter: brightness(0.95);
+      color: #fff;
+    }
+
+    .btn-danger {
+      color: var(--grade-F-text);
+      background: var(--grade-F-bg);
+      border-color: transparent;
+    }
+
+    .btn-danger:hover {
+      background: var(--grade-F);
+      color: #fff;
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    /* ==========================================================================
+       CONTENEUR PRINCIPAL & STATS
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       GRILLE DES DOSSIERS
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .decks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .deck-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .deck-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .deck-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .deck-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .deck-emoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .deck-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .deck-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Badges de maîtrise A à F */
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .grade-badge-sm {
+      min-width: 26px;
+      height: 26px;
+      font-size: 0.82rem;
+      border-radius: 7px;
+    }
+
+    .grade-A { background: var(--grade-A-bg); color: var(--grade-A-text); border: 1px solid var(--grade-A); }
+    .grade-B { background: var(--grade-B-bg); color: var(--grade-B-text); border: 1px solid var(--grade-B); }
+    .grade-C { background: var(--grade-C-bg); color: var(--grade-C-text); border: 1px solid var(--grade-C); }
+    .grade-D { background: var(--grade-D-bg); color: var(--grade-D-text); border: 1px solid var(--grade-D); }
+    .grade-E { background: var(--grade-E-bg); color: var(--grade-E-text); border: 1px solid var(--grade-E); }
+    .grade-F { background: var(--grade-F-bg); color: var(--grade-F-text); border: 1px solid var(--grade-F); }
+
+    /* Barre de répartition des niveaux */
+    .dist-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      display: flex;
+      width: 100%;
+    }
+
+    .dist-seg { height: 100%; transition: width 0.35s ease; }
+    .seg-A { background: var(--grade-A); }
+    .seg-B { background: var(--grade-B); }
+    .seg-C { background: var(--grade-C); }
+    .seg-D { background: var(--grade-D); }
+    .seg-E { background: var(--grade-E); }
+    .seg-F { background: var(--grade-F); }
+
+    .dist-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: -6px;
+    }
+
+    .lock-alert {
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--grade-D-bg);
+      color: var(--grade-D-text);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .deck-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    /* ==========================================================================
+       INTERFACE D'ÉTUDE (SESSION)
+       ========================================================================== */
+    .hidden { display: none !important; }
+
+    .study-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .study-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .study-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .study-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .study-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Carte 3D Flip */
+    .card-scene {
+      perspective: 1400px;
+      width: 100%;
+      min-height: 390px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 390px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .pill-reinject {
+      background: var(--grade-E-bg);
+      color: var(--grade-E-text);
+      border-color: var(--grade-E);
+    }
+
+    .pill-exam {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .card-content-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .card-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .question-text {
+      font-size: 1.28rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .answer-text {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .info-box {
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .hint-box {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-left: 4px solid var(--accent);
+    }
+
+    .mnemonic-box {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      border-left: 4px solid var(--emerald);
+    }
+
+    .card-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .eval-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn-eval {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all var(--transition);
+    }
+
+    .btn-eval small {
+      font-size: 0.76rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .btn-eval-wrong {
+      background: var(--grade-F-bg);
+      color: var(--grade-F-text);
+      border-color: var(--grade-F);
+    }
+
+    .btn-eval-wrong:hover {
+      background: var(--grade-F);
+      color: #fff;
+    }
+
+    .btn-eval-right {
+      background: var(--grade-A-bg);
+      color: var(--grade-A-text);
+      border-color: var(--grade-A);
+    }
+
+    .btn-eval-right:hover {
+      background: var(--grade-A);
+      color: #fff;
+    }
+
+    .shortcuts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       BILAN DE FIN DE SESSION
+       ========================================================================== */
+    .summary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px 26px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      max-width: 620px;
+      margin: 20px auto;
+    }
+
+    .summary-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px 0 26px;
+    }
+
+    .summary-metric {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+    }
+
+    .summary-metric strong {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .summary-metric span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       MODALES & TOASTS
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .radio-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .radio-card {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .radio-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quick-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .count-input {
+      width: 84px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .deck-checklist {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.25s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .card-face { padding: 20px 18px; }
+      .question-text { font-size: 1.12rem; }
+      .radio-group { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .deck-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       BARRE SUPÉRIEURE
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btnHome" title="Retour au tableau de bord">
+        <div class="brand-icon">🧬</div>
+        <div>
+          <div class="brand-title">Physiopathologie M1</div>
+          <div class="brand-sub">Cardiovasculaire • Métabolique • Respiratoire</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="btnOpenRandom">🎲 Mode Aléatoire</button>
+        <button class="btn btn-icon" id="btnRules" title="Règles de maîtrise A–F">❓</button>
+        <button class="btn btn-icon" id="btnTheme" title="Mode sombre / clair (D)">🌙</button>
+        <button class="btn" id="btnExport" title="Exporter la progression en JSON">⬇️ Export</button>
+        <button class="btn" id="btnImport" title="Importer une sauvegarde JSON">⬆️ Import</button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden">
+        <button class="btn btn-danger" id="btnReset" title="Réinitialiser toute la progression">↺ Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       VUE TABLEAU DE BORD
+       ====================================================================== -->
+  <main class="container" id="dashboardView">
+    <section class="stats-grid" id="globalStats"></section>
+
+    <div class="section-header">
+      <h2 class="section-title">📁 Dossiers de révision (11 chapitres • 145 cartes)</h2>
+    </div>
+
+    <section class="decks-grid" id="decksGrid"></section>
+  </main>
+
+  <!-- ======================================================================
+       VUE SESSION D'ÉTUDE
+       ====================================================================== -->
+  <main class="container hidden" id="studyView">
+    <div class="study-wrapper">
+      <div class="study-header">
+        <div class="study-title-group">
+          <button class="btn btn-sm" id="btnExitStudy">← Tableau de bord</button>
+          <span id="studySessionTitle" style="font-weight:700; font-size:0.98rem;"></span>
+        </div>
+        <div class="pill" id="studyCounter">1 / 10</div>
+      </div>
+
+      <div class="study-progress-bar">
+        <div class="study-progress-fill" id="studyProgressFill"></div>
+      </div>
+
+      <!-- Carte 3D -->
+      <div class="card-scene">
+        <div class="flashcard" id="flashcardEl">
+          <!-- RECTO -->
+          <div class="card-face card-face-front">
+            <div class="card-top-meta">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span class="pill" id="frontDeckBadge"></span>
+                <span class="pill pill-exam hidden" id="frontExamBadge">🎯 Mode Examen (chapitre masqué)</span>
+                <span class="pill pill-reinject hidden" id="frontReinjectBadge">🔁 Réinjectée</span>
+              </div>
+              <span class="grade-badge grade-badge-sm" id="frontLevelBadge">F</span>
+            </div>
+
+            <div class="card-content-center">
+              <div class="card-label">Question</div>
+              <div class="question-text" id="questionText"></div>
+              <div class="info-box hint-box hidden" id="hintBox"></div>
+            </div>
+
+            <div class="card-footer-actions">
+              <button class="btn btn-sm" id="btnToggleHint">💡 Indice (H)</button>
+              <button class="btn btn-primary" id="btnFlipCard">Retourner la carte (Espace)</button>
+            </div>
+          </div>
+
+          <!-- VERSO -->
+          <div class="card-face card-face-back">
+            <div class="card-top-meta">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span class="pill" id="backDeckBadge"></span>
+                <span class="pill pill-reinject hidden" id="backReinjectBadge">🔁 Réinjectée</span>
+              </div>
+              <span class="grade-badge grade-badge-sm" id="backLevelBadge">F</span>
+            </div>
+
+            <div class="card-content-center">
+              <div class="card-label">Réponse</div>
+              <div class="answer-text" id="answerText"></div>
+              <div class="info-box mnemonic-box hidden" id="mnemonicBox"></div>
+            </div>
+
+            <div class="card-footer-actions" style="flex-direction:column; align-items:stretch;">
+              <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:6px;">
+                <button class="btn btn-sm" id="btnToggleMnemonic">🧠 Moyen mnémotechnique (M)</button>
+                <button class="btn btn-sm" id="btnFlipBack">↩️ Voir question</button>
+              </div>
+              <div class="eval-controls">
+                <button class="btn-eval btn-eval-wrong" id="btnAnswerWrong">
+                  <span>❌ Erreur / À revoir (1 ou ←)</span>
+                  <small id="wrongPreviewText">Redescend + Réinjection</small>
+                </button>
+                <button class="btn-eval btn-eval-right" id="btnAnswerRight">
+                  <span>✅ Juste / Acquis (2 ou →)</span>
+                  <small id="rightPreviewText">Monte d'un niveau</small>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shortcuts-bar">
+        <span><kbd>Espace</kbd> / <kbd>Entrée</kbd> Retourner</span>
+        <span><kbd>H</kbd> Indice</span>
+        <span><kbd>M</kbd> Mnémonique</span>
+        <span><kbd>1</kbd> / <kbd>←</kbd> Erreur</span>
+        <span><kbd>2</kbd> / <kbd>→</kbd> Juste</span>
+        <span><kbd>D</kbd> Sombre</span>
+        <span><kbd>Échap</kbd> Quitter</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       VUE BILAN DE FIN DE SESSION
+       ====================================================================== -->
+  <main class="container hidden" id="summaryView">
+    <div class="summary-card">
+      <div class="summary-icon">🎓</div>
+      <h2 style="font-size:1.45rem; font-weight:800;">Session terminée !</h2>
+      <p id="summarySubtitle" style="color:var(--text-secondary); margin-top:6px;"></p>
+
+      <div class="summary-grid">
+        <div class="summary-metric">
+          <strong id="sumSuccessRate" style="color:var(--emerald);">0%</strong>
+          <span>Réussite au 1er essai</span>
+        </div>
+        <div class="summary-metric">
+          <strong id="sumProgressed" style="color:var(--accent);">0</strong>
+          <span>Cartes progressées</span>
+        </div>
+        <div class="summary-metric">
+          <strong id="sumReinjected" style="color:var(--grade-E);">0</strong>
+          <span>Cartes réinjectées</span>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+        <button class="btn btn-primary" id="btnRelaunchSession">🔁 Relancer cette session</button>
+        <button class="btn" id="btnSummaryHome">📁 Retour au tableau de bord</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       MODALE : MODE ALÉATOIRE MULTI-CHAPITRES
+       ====================================================================== -->
+  <div class="modal-overlay hidden" id="randomModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🎲 Mode Aléatoire Multi-Chapitres</div>
+        <button class="btn btn-icon btn-sm" data-close-modal="randomModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <div class="form-label">Stratégie de sélection</div>
+          <div class="radio-group">
+            <label class="radio-card selected" id="optBalanced">
+              <input type="radio" name="randomStrategy" value="balanced" checked>
+              <div>
+                <div style="font-weight:700; font-size:0.88rem;">Mix équilibré</div>
+                <div style="font-size:0.76rem; color:var(--text-muted);">Pioche équitablement dans tous les dossiers cochés</div>
+              </div>
+            </label>
+            <label class="radio-card" id="optWeak">
+              <input type="radio" name="randomStrategy" value="weak">
+              <div>
+                <div style="font-weight:700; font-size:0.88rem;">Priorité cartes faibles</div>
+                <div style="font-size:0.76rem; color:var(--text-muted);">Cible d'abord F, puis E, puis D</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">Nombre de cartes</div>
+          <div class="quick-counts">
+            <button type="button" class="btn btn-sm count-preset" data-count="10">10</button>
+            <button type="button" class="btn btn-sm count-preset btn-primary" data-count="20">20</button>
+            <button type="button" class="btn btn-sm count-preset" data-count="30">30</button>
+            <button type="button" class="btn btn-sm count-preset" data-count="50">50</button>
+            <button type="button" class="btn btn-sm count-preset" data-count="999">Toutes</button>
+            <input type="number" id="randomCountInput" class="count-input" min="1" max="145" value="20">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="check-row" style="padding:10px 12px; background:var(--accent-soft); border-radius:var(--radius-sm); font-weight:600; color:var(--accent-text);">
+            <input type="checkbox" id="examModeCheckbox" checked>
+            <span>🎯 Mode Examen : masquer le nom du chapitre au recto</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="form-label">Dossiers inclus</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm" id="btnSelectAllDecks">Tout cocher</button>
+              <button type="button" class="btn btn-sm" id="btnUnselectAllDecks">Tout décocher</button>
+            </div>
+          </div>
+          <div class="deck-checklist" id="randomDeckList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="randomModal">Annuler</button>
+        <button class="btn btn-primary" id="btnStartRandom">Lancer la session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODALE : RÈGLES DE MAÎTRISE A–F
+       ====================================================================== -->
+  <div class="modal-overlay hidden" id="rulesModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">❓ Règles du système de maîtrise (A à F)</div>
+        <button class="btn btn-icon btn-sm" data-close-modal="rulesModal">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:0.9rem;">
+        <p><strong>1. Progression multi-sessions obligatoire :</strong> Chaque carte évolue de <strong>F (0)</strong> à <strong>A (5)</strong>. Une bonne réponse augmente le niveau de <strong>+1 maximum par session distincte</strong>. Il faut donc <strong>5 sessions différentes</strong> pour amener une carte de F à A.</p>
+        <p><strong>2. Gestion des erreurs & réinjection :</strong> En cas d'erreur, la carte redescend immédiatement (<strong>-1 niveau</strong>, ou <strong>-2</strong> si elle était en A ou B) et est <strong>réinjectée</strong> 2 à 3 cartes plus loin dans la même session pour consolidation (sans pouvoir monter au-delà de son niveau de départ).</p>
+        <p><strong>3. Note du dossier (A à F) :</strong> Calculée selon la moyenne des cartes du dossier :
+          <br>• <code>&lt; 0,8</code> → <strong>F</strong> | <code>&lt; 1,8</code> → <strong>E</strong> | <code>&lt; 2,8</code> → <strong>D</strong> | <code>&lt; 3,6</code> → <strong>C</strong> | <code>&lt; 4,4</code> → <strong>B</strong> | <code>≥ 4,4</code> → <strong>A</strong>.
+        </p>
+        <p><strong>4. Verrouillage du grade A :</strong> Un dossier ne peut <strong>jamais obtenir A</strong> s'il reste ne serait-ce qu'une seule carte en <strong>E ou F</strong> (le dossier est alors plafonné à <strong>B</strong> avec une alerte explicite).</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="rulesModal">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODALE : CONFIRMATION DE RÉINITIALISATION
+       ====================================================================== -->
+  <div class="modal-overlay hidden" id="resetModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title">⚠️ Réinitialiser la progression ?</div>
+        <button class="btn btn-icon btn-sm" data-close-modal="resetModal">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:0.9rem;">
+        <p>Toutes les cartes reviendront au niveau <strong>F</strong> et votre compteur de sessions sera remis à zéro. Pensez à exporter votre sauvegarde JSON avant si besoin.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="resetModal">Annuler</button>
+        <button class="btn btn-danger" id="btnConfirmReset">Oui, tout réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. DONNÉES COMPLÈTES DES 11 DOSSIERS (145 CARTES EXACTES)
+       ======================================================================== */
+    const DECKS = [
+      {
+        id: "ic",
+        name: "Insuffisance Cardiaque & Épidémiologie",
+        icon: "❤️",
+        cards: [
+          { q: "Définition et chiffres clés (prévalence, âge, incidence) de l'insuffisance cardiaque (IC) ?", a: "Incapacité du cœur à assurer le débit sanguin nécessaire aux besoins métaboliques des organes. Prévalence : 0,5 à 3 % (2/3 ont > 75 ans). France : 120 000 nouveaux cas/an (en hausse : vieillissement + meilleure prise en charge CV).", hint: "Chiffres : 0,5–3 %, 75 ans, 120 000/an.", mnemonic: "« 120k/an, 2/3 > 75 ans » : pathologie du grand âge en hausse paradoxale grâce aux progrès médicaux." },
+          { q: "Distinguer IC aiguë vs chronique, et les causes majeures d'IC gauche vs droite.", a: "IC aiguë : infarctus ou choc septique (chute brutale du débit). IC chronique : hypertrophie/remodelage progressif. IC gauche : cause majeure = insuffisance coronaire (infarctus). IC droite : cause majeure = hypertension artérielle pulmonaire (HTAP).", hint: "Pense aux vaisseaux directement en aval ou qui nourrissent chaque côté.", mnemonic: "« Gauche = Coronaires (infarctus), Droite = Poumons (HTAP) »." },
+          { q: "Formule du débit cardiaque et limite mécanique de la loi de Frank-Starling ?", a: "DC = FC × VES. Loi de Frank-Starling : l'étirement des fibres augmente la force contractile (phase compensée). Au-delà de 2,2 µm, les sarcomères perdent leur capacité contractile → IC décompensée.", hint: "Une longueur critique en micromètres.", mnemonic: "« 2,2 µm = trop tiré, ça lâche » (comme un élastique distendu)." },
+          { q: "Ordre des 3 phases d'adaptation dans l'IC et mécanismes associés ?", a: "1) Cardiaque : ↑ FC, remodelage VG, activation sympathique (puis désensibilisation récepteurs β, arythmies). 2) Périphérique : vasoconstriction périphérique (redirection vers cœur/cerveau), ↑ extraction O₂, rétention hydrosodée (↑ précharge → œdèmes). 3) Neuro-hormonale : compensatrice puis délétère (+ fibrose → décompensation → greffe).", hint: "Du centre (cœur) vers la périphérie puis les hormones.", mnemonic: "« C-P-N » : Cœur → Périphérie → Neuro-hormonal." },
+          { q: "Quels sont les 3 systèmes neuro-hormonaux activés lors d'une baisse de la fonction systolique ?", a: "1) Système nerveux sympathique (SNS). 2) Système Rénine-Angiotensine (SRA). 3) Peptides natriurétiques (contre-régulation bénéfique : ↓ PA, ↑ diurèse, freinent fibrose et hypertrophie).", hint: "2 systèmes « accélérateurs/vasoconstricteurs » et 1 système « frein/protecteur ».", mnemonic: "« SNS + SRA attaquent, Peptides Natriurétiques calment »." },
+          { q: "Quels sont les 5 grands retentissements systémiques de l'IC ?", a: "1) Poumons : HTAP et lésions artériolaires irréversibles. 2) Reins : ↓ débit rénal → Ang II vasoconstricte l'artériole efférente (maintien DFG), mais risque d'hyponatrémie. 3) Foie : congestion veineuse passive → cytolyse (↑ ASAT/ALAT). 4) Muscle squelettique : fonte musculaire + déconditionnement. 5) Œdèmes périphériques (rétention hydrosodée + hypertension veineuse).", hint: "Poumons, Reins, Foie, Muscles, Périphérie.", mnemonic: "« P-R-F-M-O » : Poumons (HTAP), Reins (efférente/Na+), Foie (ASAT/ALAT), Muscles (fonte), Œdèmes." },
+          { q: "Ischémie, lésions de reperfusion et séquence thérapeutique de l'infarctus ?", a: "Ischémie = déséquilibre besoins/apports (O₂, nutriments). Mort cellulaire → surcharge des autres cellules → hypertrophie. Lésions d'ischémie puis lésions de reperfusion au retour de l'O₂. Traitement : 1) Fibrinolyse, 2) Stent (grillage déployé par ballonnet), 3) Pontage coronarien si impossible.", hint: "3 niveaux d'intervention, du médicament à la chirurgie.", mnemonic: "« F-S-P » : Fibrinolyse → Stent → Pontage." },
+          { q: "Taux de survie à 1 an post-infarctus et pourquoi est-il plus bas chez les femmes ?", a: "Survie à 1 an = 94 %. Plus basse chez les femmes car elles sont plus résistantes à la douleur et les symptômes sont plus typiques/caractéristiques chez les hommes (retard de prise en charge).", hint: "Chiffre élevé (>90 %) et biais de présentation clinique.", mnemonic: "« 94 % à 1 an » ; chez la femme, symptômes atypiques = diagnostic retardé." },
+          { q: "À quelles étapes de la maladie athéromateuse intervient le tabac ?", a: "À toutes les étapes : 1) Dysfonction endothéliale (↓ NO), 2) Favorise la plaque d'athérome, 3) Stimule la rupture de plaque, 4) Favorise un état pro-thrombotique (et risque de thrombose de stent).", hint: "4 étapes de l'endothélium au caillot.", mnemonic: "« D-P-R-T » : Dysfonction → Plaque → Rupture → Thrombose." },
+          { q: "Principe, exemples célèbres et limites des études de cohorte ?", a: "Regroupe des sujets sans maladie classés en exposés vs non-exposés, suivis dans le temps pour mesurer l'incidence (ex : Framingham Heart Study depuis 1948 ; NutriNet-Santé : 300 000 participants). Limites : perdus de vue et facteurs confondants → réévaluer l'exposition en cours d'étude.", hint: "Étude longitudinale ; 2 grandes études citées.", mnemonic: "« Cohorte = on suit vers le futur » (Framingham = cœur, NutriNet = nutrition)." },
+          { q: "Formules et interprétation du Risque Relatif (RR) et du Risque Attribuable (RA) ?", a: "R₁ = a/(a+b) (exposés), R₀ = c/(c+d) (non-exposés). RR = R₁ / R₀ (ex : RR = 10 → 10× plus de risque). RA = (R₁ - R₀) / R₁ (ex : RA = 0,9 → 90 % des cas chez les exposés sont dus au facteur).", hint: "Ratio des risques vs fraction attribuable chez les exposés.", mnemonic: "« RR = Ratio (R1/R0) ; RA = part Retirable ((R1-R0)/R1) »." },
+          { q: "Principe de l'étude cas-témoin et formule de l'Odds Ratio (OR) ?", a: "Étude transversale comparant des Cas (malades) et des Témoins (sains) sur leur exposition (ex : INTERHEART pour l'infarctus). Cote cas = a/b, cote témoins = c/d. OR = (a × d) / (b × c).", hint: "Produit en croix sur le tableau 2×2.", mnemonic: "« Cas-témoin = OR = ad/bc » (en croix)." },
+          { q: "Facteurs de risque CV (non modifiables vs modifiables) et score de décès à 10 ans ?", a: "Non modifiables : âge, sexe, génétique/terrain familial. Modifiables : HTA, hypercholestérolémie, diabète, tabac, sédentarité, stress, alcool, surpoids/obésité. Score global de décès CV à 10 ans : 0–14 % (femmes) et 0–26 % (hommes).", hint: "Plafond quasi doublé chez l'homme vs femme.", mnemonic: "« 14 % F / 26 % H » à 10 ans." },
+          { q: "Choc septique : épidémiologie et cascade physiopathologique ?", a: "Infection généralisée → IC aiguë. 1 décès / 3 sec (6 millions/an), mortalité à 28 jours = 42 % (stable depuis 10 ans). Infection (LPS...) → TLR → cytokines pro-inflammatoires → inflammation systémique → hypotension artérielle → hypoperfusion des organes (cœur, rein, métabolisme) → défaillance multiviscérale → décès.", hint: "3 secondes, 42 % à J28, récepteur TLR.", mnemonic: "« TLR → Cytokines → Hypo-TA → Hypoperfusion → Défaillance »." },
+          { q: "Prise en charge actuelle du choc septique et piste expérimentale NButGT ?", a: "Antibiothérapie (foyer infectieux) + remplissage vasculaire (volume) + amines vasopressives (vasoconstriction → ↑ PA, mais effet délétère = hypoxygénation tissulaire). Cercle vicieux difficile à stopper. Piste labo : NButGT rétablit la fonction métabolique et ralentit la mortalité.", hint: "3 piliers cliniques + 1 molécule de labo.", mnemonic: "« Anti-Rempli-Amines » + « NButGT = métabolisme »." },
+          { q: "Comparer ICFEr et ICFEp (FE, mécanisme, profil patient, survie).", a: "ICFEr : FE < 40 %, défaut de contraction/éjection (systolique), plutôt hommes jeunes (60–70 ans), 1–2 comorbidités. ICFEp : FE > 50 %, défaut de relaxation/remplissage (diastolique), plutôt femmes âgées avec multiples comorbidités (incidence en hausse). Survie similaire entre les deux.", hint: "Seuils <40 % et >50 %.", mnemonic: "« r = Réduite <40% = Systole (se contracte mal) ; p = Préservée >50% = Diastole (se relâche mal) »." },
+          { q: "Quel est le rôle du récepteur RYR dans le cœur insuffisant ?", a: "Altération de la fonction du récepteur à la ryanodine (RYR) → fuite/sortie anormale de calcium → apparition de troubles du rythme (arythmies).", hint: "Canal calcique du réticulum sarcoplasmique.", mnemonic: "« RYR = Rythme » (fuite Ca²⁺ → arythmies)." },
+          { q: "Mécanisme physiopathologique complet de l'ICFEp ?", a: "Comorbidités (obésité, HTA, diabète, BPCO, déficit en fer) → inflammation à bas grade (IL-6, TNF-α, IL-33, PTX3) → voie NOX → ↑ O₂⁻ + NO → peroxynitrite (ONOO⁻) = stress oxydant → remodelage (hypertrophie + myofibroblastes/collagène = fibrose/rigidité), anomalie Ca²⁺ et infiltration leucocytaire.", hint: "Inflammation bas grade → NOX → ONOO⁻ → fibrose.", mnemonic: "« Bas grade → NOX → ONOO⁻ → Cœur rigide »." },
+          { q: "Quelles sont les limites des biopsies et des tissus post-mortem pour étudier l'ICFEp ?", a: "Pas de biopsies chez les personnes âgées (trop fragiles). Tissus post-mortem : pathologie trop avancée avec multiples comorbidités → impossible de distinguer ce qui est causal ou secondaire. D'où le recours aux modèles animaux.", hint: "Fragilité en vie vs confusion en fin de vie.", mnemonic: "« Vivant = trop fragile ; Mort = trop tardif et confondu »." },
+          { q: "Modèle rat Tgβ3 (ICFEp) : résultats clés et chronologie (30 vs 45 semaines) ?", a: "Surexpression endothéliale du récepteur β3 (vasorelaxant) → dysfonction diastolique chez les mâles (altération remplissage, ↑ pression auriculaire ; l'oreillette apporte 30 % de l'éjection), femelles protégées. Dès 30 sem : altération production NO (eNOS, iNOS stable) et ↑ O₂⁻. À 45 sem : dysfonction diastolique établie.", hint: "La dysfonction endothéliale précède la dysfonction diastolique.", mnemonic: "« 30 sem = Endothélium (NO/O₂⁻) ; 45 sem = Diastole »." },
+          { q: "Comment lire une heatmap transcriptomique et quelle est sa limite majeure ?", a: "Colonnes = animaux, lignes = gènes différentiellement exprimés ; rouge = sur-exprimé, vert = sous-exprimé par rapport à la moyenne du groupe. Limite : les niveaux d'ARNm ne reflètent pas forcément le niveau ni la fonction de la protéine (d'où Western blot stain-free et tests fonctionnels).", hint: "Couleurs relatives à la moyenne + ARNm ≠ fonction protéique.", mnemonic: "« Rouge = +, Vert = - ; ARN ≠ Fonction »." },
+          { q: "Adénylate Kinase 1 (AK1) et les 3 étapes du métabolisme cardiaque ?", a: "AK1 est altérée/sur-exprimée chez les mâles Tgβ3 (pas les femelles). 3 étapes du métabolisme : 1) Utilisation substrats (AG, glucose) via AMPK, 2) Production d'ATP (cycle de Krebs + chaîne respiratoire), 3) Transfert d'ATP par AK1. Suite : inhibiteur d'AK1 ou culture de cardiomyocytes pour tester la contractilité.", hint: "Substrats → Production ATP → Transfert ATP.", mnemonic: "« AMPK (substrats) → Krebs (fabrique) → AK1 (livre l'ATP) »." }
+        ]
+      },
+      {
+        id: "enfant",
+        name: "Cœur de l'Enfant & Modèles Jeunes",
+        icon: "👶",
+        cards: [
+          { q: "Spécificités de la circulation fœtale (ventricule, shunts, pressions, saturation) ?", a: "Circulation en parallèle (débits VG ≠ VD), assurée surtout par le ventricule droit. 2 shunts : foramen ovale et canal artériel. Haute pression systémique, basse pression pulmonaire (poumons = 20 % du DC). Saturation basse (~30 % vs ≥90 % adulte) → cardiomyocytes résistants à l'hypoxie.", hint: "2 shunts, circulation en parallèle, 20 % aux poumons.", mnemonic: "« FO-CA » : Foramen Ovale + Canal Artériel ; VD roi chez le fœtus." },
+          { q: "Que se passe-t-il durant la phase transitionnelle à la naissance ?", a: "Chute drastique des résistances pulmonaires pour oxygéner l'organisme. La SpO₂ passe de 60 % à 2 minutes à 90 % à 10 minutes. Hausse brutale de la demande circulatoire liée à l'augmentation de la VO₂.", hint: "Chiffres de SpO₂ à 2 min et 10 min.", mnemonic: "« 60% à 2 min → 90% à 10 min »." },
+          { q: "Précaution expérimentale indispensable lors de la séparation d'animaux nouveau-nés ?", a: "Déperdition thermique par évaporation très rapide (plus ils sont petits, plus ils refroidissent vite) → placer systématiquement une plaque chauffante sous la cage pour éviter des biais dans les résultats.", hint: "Température corporelle et petite taille.", mnemonic: "« Petit = refroidit vite → Plaque chauffante »." },
+          { q: "Les 2 phases de croissance myocardique et l'évolution du poids du cœur ?", a: "1) Hyperplasie (multiplication/division cellulaire), 2) Hypertrophie (grossissement des cellules). Poids du cœur : ×3 dans les 3 premières semaines, puis ×15 jusqu'à l'âge adulte.", hint: "×3 puis ×15.", mnemonic: "« ×3 en 3 semaines, ×15 adulte ; Hyperplasie puis Hypertrophie »." },
+          { q: "Particularités structurales du myocarde immature ?", a: "Plus de tissu fibreux et moins de fibres contractiles que chez l'adulte. Cardiomyocytes plus petits et désorganisés → force de contraction (contractilité) plus faible, tension de repos plus élevée et faible réserve myocardique.", hint: "Fibrose vs fibres contractiles.", mnemonic: "« Plus de fibres de soutien, moins de force »." },
+          { q: "Comparer les paramètres hémodynamiques : Nourrisson vs Adulte (tableau du cours).", a: "Nourrisson vs Adulte : Compliance faible (vs normale) ; DC dépend de la FC (vs VES + FC) ; Contractilité faible (vs élevée) ; Interdépendance ventriculaire très élevée (vs peu importante) ; Réponse à ↑ précharge très limitée (vs bonne) ; Compensation ↓ postcharge limitée (vs efficace).", hint: "Tout est limité/faible chez le nourrisson sauf l'interdépendance ventriculaire et la dépendance à la FC.", mnemonic: "« Nourrisson = FC-dépendant et interdépendance ++ »." },
+          { q: "Autres différences physiologiques du fœtus/enfant (FC, PA, volémie, HbF, ECG) ?", a: "FC plus élevée, PA plus basse, débit sanguin élevé (maintien chaleur), volémie supérieure. Hémoglobine fœtale (HbF) libère/conduit moins bien l'O₂ que l'HbA. PR plus haut, durées de contraction et période réfractaire plus courtes.", hint: "FC ↑, PA ↓, HbF.", mnemonic: "« Fœtus : vite (FC↑), mou (PA↓), chaud (débit↑) »." },
+          { q: "Conséquences physiopathologiques (arythmie, tachycardie) et métabolisme (P450) chez l'enfant ?", a: "Fibrillation ventriculaire exceptionnelle (perte du rythme due à l'hypoxémie). Tachycardie trop longue → épuisement, bas débit, mort. Cytochrome P450 immature → oxydation réduite → beaucoup moins de toxicité métabolique.", hint: "Hypoxémie et cytochrome P450.", mnemonic: "« P450 immature = moins de métabolites toxiques »." },
+          { q: "Capacité de régénération cardiaque néonatale et anesthésie des souriceaux ?", a: "Infarctus (ligature coronaire) à J1 post-naissance → régénération complète, fonction normale à 3 mois. Capacité disparue dès J7. Anesthésie chimique impossible aux premiers jours → hypothermie à 4 °C pendant la manip puis réchauffement.", hint: "J1 vs J7 et température en °C.", mnemonic: "« J1 régénère, J7 fini ; chirurgie à 4 °C »." }
+        ]
+      },
+      {
+        id: "hta",
+        name: "Hypertension Artérielle (HTA)",
+        icon: "🩺",
+        cards: [
+          { q: "Seuils d'HTA avérée et classification des 5 stades de pression artérielle ?", a: "HTA avérée : PAS ≥ 140 et/ou PAD ≥ 90 mmHg (surveillance dès >130/80). Stades : Normale (<120/<80), Élevée (120–129/<80), Stade 1 (130–139 / 80–89), Stade 2 (≥140 / ≥90), Crise hypertensive (>180 / >120).", hint: "120/80 → 130/80 → 140/90 → 180/120.", mnemonic: "« 12-13-14-18 » pour la systolique (×10 mmHg)." },
+          { q: "Qu'est-ce que l'effet blouse blanche, sa prévalence et comment le déjouer ?", a: "Hausse non contrôlée de la PA due au stress face à un professionnel de santé sans réelle HTA. Touche 15 % de la population. Diagnostic : tensiomètre en enregistrement continu sur 2–3 jours.", hint: "15 % et mesure sur plusieurs jours.", mnemonic: "« 15 % stressés au cabinet → mesure continue 2-3 jours »." },
+          { q: "Épidémiologie de l'HTA (monde, France, DOM-TOM) et effet de la ménopause ?", a: "Monde : 1,4 milliard (1/3 = 30 %, moitié non diagnostiquée ; 76M décès évitables 2023–2050). France : 17 millions (dont 6M non diagnostiqués) ; prévalence supérieure dans les DOM-TOM. Protection des œstrogènes : forte hausse chez la femme après la ménopause. « Silent killer ».", hint: "1,4 Md monde ; 17 M France ; œstrogènes.", mnemonic: "« 1/3 du monde, 17M en France, ménopause = perte du bouclier œstrogènes »." },
+          { q: "Rôle des artères de conduction (Windkessel) vs artères de résistance (Poiseuille) dans l'HTA ?", a: "Conduction (élastine) : effet Windkessel ; Pression pulsée = PS − PD (40 mmHg), augmente avec la rigidité. Résistance (musculaires/artérioles) : R = (8 × l × η) / (π × r⁴) et PA = Q × R ; la baisse du rayon r fait exploser R et la PA.", hint: "Effet Windkessel vs r à la puissance 4.", mnemonic: "« Conduction = Élastine/Windkessel ; Résistance = Muscle/r⁴ »." },
+          { q: "Quelles sont les conséquences organiques majeures de l'HTA ?", a: "Infarctus, AVC, insuffisance cardiaque, anévrisme, démences vasculaires, syndrome métabolique, pathologies rénales, rétinopathie, dysfonctions sexuelles.", hint: "Cœur, cerveau, vaisseaux, reins, yeux.", mnemonic: "« Cœur-Cerveau-Reins-Yeux-Vaisseaux » (organes cibles)." },
+          { q: "HTA primaire (essentielle) vs HTA secondaire : proportions et causes ?", a: "Primaire (90–95 %) : prédispositions héréditaires + facteurs modifiables (sel, tabac, alcool, surpoids, sédentarité, stress...). Secondaire (5–10 %) : atteinte d'un organe clé (reins, hormones : cortisol/aldostérone/GH/TSH, vasculaire, traitements).", hint: "90–95 % vs 5–10 %.", mnemonic: "« 95 % Essentielle, 5 % Secondaire (Reins/Hormones/Vaisseaux) »." },
+          { q: "Citer les 4 gènes/syndromes d'HTA monogénique du cours et leurs mécanismes.", a: "1) AME (HSD) : défaut de conversion cortisol → cortisone inactive (hypercortisolisme). 2) Syndrome de Liddle (LS / SCNN) : gain de fonction du canal sodique ENaC distal/collecteur (réabsorption Na⁺/eau +++). 3) WNK et 4) KLHL3 : régulateurs des canaux sodiques inactivés.", hint: "Cortisol (AME) et canaux sodiques rénaux (LS, WNK, KLHL3).", mnemonic: "« AME (cortisol) + Liddle-WNK-KLHL3 (Na⁺ rénal) »." },
+          { q: "Quels sont les 4 grands systèmes impliqués dans l'HTA polygénique ?", a: "Système rénine-angiotensine, récepteurs adrénergiques, endothéline (vasoconstrictrice) et peptides natriurétiques. Ce ne sont pas des gènes causaux uniques mais des gènes de susceptibilité combinés à l'environnement.", hint: "3 vasoconstricteurs/excitateurs + 1 vasodilatateur.", mnemonic: "« SRA – Adrénergique – Endothéline – Natriurétiques »." },
+          { q: "Décrire la cascade du Système Rénine-Angiotensine-Aldostérone (SRAA).", a: "Angiotensinogène (foie) → Angiotensine I (via Rénine rénale) → Angiotensine II (via ECA pulmonaire/rénale). L'Ang II vasoconstricte les vaisseaux, stimule l'aldostérone (corticosurrénales → réabsorption Na⁺/eau) et l'ADH (hypothalamus → soif + effet hypertenseur) → ↑ PA.", hint: "Foie → Rein → Poumon → Vaisseaux/Surrénales/Hypothalamus.", mnemonic: "« Foie (gène) → Rein (rénine) → Poumon (ECA) → Ang II (Aldo + ADH) »." },
+          { q: "Les 3 classes médicamenteuses ciblant le SRAA (exemples et cibles) ?", a: "1) IEC / ACEis (bloquent l'ECA) : captopril, ramipril, énalapril, périndopril, lisinopril. 2) ARA2 / ARBs (bloquent récepteur AT1) : losartan, valsartan, candésartan, irbésartan. 3) Inhibiteur de rénine : Aliskiren (puissant mais non utilisé en Europe, toxicité rénale).", hint: "Suffixes -pril, -sartan, et Aliskiren.", mnemonic: "« -pril = Enzyme (ECA) ; -sartan = Récepteur (AT1) ; Aliskiren = Rénine »." },
+          { q: "Cibles et exemples des diurétiques de l'anse et des thiazidiques ?", a: "Anse de Henlé (branche ascendante) : bloquent le cotransporteur Na⁺-K⁺-2Cl⁻ (furosémide, bumétanide, torasémide). Thiazidiques (tubule distal) : bloquent Na⁺-Cl⁻ (hydrochlorothiazide, indapamide, chlorthalidone). Effet : ↑ diurèse → ↓ volémie → ↓ PA.", hint: "3 ions dans l'anse, 2 ions dans le distal.", mnemonic: "« Anse = Na-K-2Cl (Furosémide) ; Distal = Na-Cl (Thiazides) »." },
+          { q: "Diurétiques épargneurs de potassium : site, mécanismes et mnémonique SEAT ?", a: "Agissent sur le tubule collecteur (bloquent réabsorption Na⁺ tout en conservant K⁺). SEAT : Spironolactone & Éplérénone (+ finérénone) = antagonistes de l'aldostérone ; Amiloride & Triamtérène = inhibiteurs directs du canal ENaC.", hint: "Acronyme SEAT du schéma du cours.", mnemonic: "« SEAT : S-E (Aldostérone) / A-T (ENaC direct) »." },
+          { q: "Rôles des autres diurétiques : voie ADH, anhydrase carbonique et osmotiques ?", a: "Canal collecteur : voie ADH/aquaporines (inhibiteurs d'ADH pour freiner la réabsorption d'eau ; desmopressine mentionnée sur le schéma). Tubule proximal : inhibiteur anhydrase carbonique II = acétazolamide (réabsorption bicarbonates / pH). Osmotiques : mannitol, isosorbide.", hint: "Aquaporines, pH/bicarbonates, osmose.", mnemonic: "« Acétazolamide = Acido-basique ; Aquaporines = ADH »." },
+          { q: "Inhibiteurs calciques : mécanisme cellulaire et les 2 sous-classes ?", a: "Bloquent les canaux calciques voltage-dépendants de type L des CML vasculaires → ↓ Ca²⁺ → ↓ MLCK → pas de phosphorylation de MLC20 → relaxation. 1) Dihydropyridines (-dipine : nifédipine, amlodipine, félodipine, nicardipine). 2) Non-dihydropyridines : vérapamil, diltiazem.", hint: "Suffixe -dipine vs 2 molécules distinctes.", mnemonic: "« -dipine = DHP ; Vérapamil/Diltiazem = Non-DHP »." },
+          { q: "Les 3 classes agissant sur le système adrénergique dans l'HTA ?", a: "1) β-bloquants (-olol : propranolol, bisoprolol, aténolol, métoprolol, carvédilol) : ↓ FC et ↓ PA. 2) α1-bloquants (-zosine : doxazosine, prazosine) : bloquent la vasoconstriction à la noradrénaline. 3) α2 centraux (clonidine, moxonidine, rilménidine) : activent α2 au RVLM → ↓ tonus sympathique, ↑ tonus vagal → ↓ PA.", hint: "β (cœur), α1 (vaisseaux), α2 (cerveau/RVLM).", mnemonic: "« -olol (β) / -zosine (α1) / -idine (α2 central) »." },
+          { q: "Mécanisme des nitrates / nitroprussiate et vasodilatateurs abandonnés ?", a: "Nitroprussiate de sodium et nitrates organiques → libèrent du NO dans la CML → activent guanylate cyclase (GC) → ↑ GMPc → relaxation. Hydralazine et minoxidil : abandonnés en France (trop d'effets secondaires).", hint: "NO → GC → GMPc.", mnemonic: "« Nitrates = NO → GMPc → Détente »." },
+          { q: "Principe et effets physiologiques de la dénervation rénale ?", a: "Dénervation par cathéter des nerfs rénaux afférents sensitifs et efférents sympathiques → abolition de l'activité sympathique rénale (RSNA), freinage du SRAA, augmentation de l'excrétion de sodium et d'eau.", hint: "Couper le lien cerveau-rein sympathique.", mnemonic: "« Couper le fil sympathique rénal = ↓ SRAA + ↑ natriurèse »." },
+          { q: "Règle des combinaisons thérapeutiques et constat sur le suivi de l'HTA ?", a: "On combine des molécules sur des cibles différentes pour un effet potentialisateur (jamais 2 médicaments sur la même structure). Les combinaisons à 3 ou 4 molécules sont plus efficaces que celles à 2. Constat inquiétant : baisse du dépistage (~1 million de patients non suivis).", hint: "Cibles distinctes + 3–4 molécules.", mnemonic: "« Jamais 2 sur la même cible ; 3-4 > 2 »." },
+          { q: "Nouvelle thérapie ARNI : composition et double mécanisme ?", a: "Combine un ARA2 (bloque AT1 → stoppe la vasoconstriction de l'Ang II) + un inhibiteur de la néprilysine (sacubitril → empêche la dégradation des peptides natriurétiques → vasodilatation via GMPc). Efficace dans l'HTA et l'IC.", hint: "AT1 + Néprilysine (sacubitril).", mnemonic: "« ARNI = Bloque le méchant (AT1) + Sauve les gentils (peptides natriurétiques) »." },
+          { q: "Nouvelles thérapies : mécanismes des iSGLT2 et agonistes GLP-1 dans l'HTA ?", a: "iSGLT2 : bloquent le cotransporteur Na⁺/glucose-2 (90 % de la réabsorption du glucose glomérulaire) → diurèse osmotique et natriurèse (HTA, hyperglycémie, dyslipidémie). Agonistes GLP-1 : hormone intestinale → vasodilatation, ↓ PA, amélioration CV et ↑ natriurèse.", hint: "90 % du glucose réabsorbé (SGLT2) + hormone intestinale (GLP-1).", mnemonic: "« iSGLT2 = pipi sucré-salé (diurèse) ; GLP-1 = vasodilatation + natriurèse »." }
+        ]
+      },
+      {
+        id: "valves",
+        name: "Valvulopathies & Sténose Aortique",
+        icon: "🫀",
+        cards: [
+          { q: "Les 4 valves cardiaques et leur état (ouvert/fermé) en diastole et en systole ?", a: "2 atrio-ventriculaires (mitrale, tricuspide) et 2 sigmoïdes (aortique, pulmonaire). Flux unidirectionnel régi par les pressions. Diastole : aortique et pulmonaire fermées (AV ouvertes). Systole : mitrale et tricuspide fermées (sigmoïdes ouvertes).", hint: "Remplissage en diastole, éjection en systole.", mnemonic: "« Diastole = Ao/Pu fermées ; Systole = Mi/Tri fermées »." },
+          { q: "Lien entre ECG (P, QRS, T) et bruits du cœur (B1, B2) ?", a: "Onde P : contraction atriale. Complexe QRS : contraction ventriculaire → fermeture mitrale = B1. Onde T : repolarisation ventriculaire → fermeture aortique = B2. La durée B1–B2 permet de détecter des anomalies valvulaires.", hint: "B1 = début systole, B2 = fin systole.", mnemonic: "« B1 = Mitrale claque (QRS) ; B2 = Aorte claque (fin T) »." },
+          { q: "Différence entre sténose et régurgitation, et pourquoi le cœur gauche est-il plus touché ?", a: "Sténose : ouverture incomplète → surcharge en pression du ventricule. Régurgitation : fermeture incomplète → reflux sanguin → surcharge en volume (dilatation). Cœur gauche beaucoup plus touché car ses pressions sont bien plus élevées. (1re description valve aortique : Léonard de Vinci, 1508).", hint: "Pression vs Volume ; contraintes mécaniques gauches.", mnemonic: "« Sténose = Serrée (Pression) ; Régurgitation = Fuit (Volume) »." },
+          { q: "Sténose aortique calcifiée : épidémiologie, localisation et vitesses Doppler ?", a: "Touche 3 % des > 65 ans (va doubler en 20 ans). Calcification sur la face aortique de la valve. Vitesses du flux : normale = 1 m/s, sclérose = 2,5 m/s, sténose = 5 m/s. Mortalité moyenne ~50 % dès apparition des symptômes.", hint: "1 → 2,5 → 5 m/s.", mnemonic: "« 1 – 2,5 – 5 m/s » (on multiplie par 2,5 puis par 2)." },
+          { q: "Séquence du remodelage ventriculaire dans la sténose aortique ?", a: "Charge totale = PAS + gradient valvulaire. Séquence : Normal → Remodelage concentrique → Hypertrophie concentrique (muscle épais, cavité réduite) → Hypertrophie excentrique (dilatation du ventricule qui ne contracte plus).", hint: "D'abord s'épaissit vers l'intérieur, puis se dilate.", mnemonic: "« Concentrique (costaud) → Excentrique (dilaté/épuisé) »." },
+          { q: "Quel est le point de non-retour du remodelage ventriculaire dans la sténose aortique ?", a: "La fibrose (accumulation de collagène). Si le patient est opéré avant la fibrose, le ventricule revient à la normale ; après fibrose, le remodelage est irréversible.", hint: "Accumulation de collagène.", mnemonic: "« Fibrose = point de non-retour »." },
+          { q: "Quelles sont les 3 options de remplacement valvulaire aortique (avantages/limites) ?", a: "Pas de traitement médical curatif ; uniquement remplacement : 1) Mécanique (durable mais haut risque de thrombose → anticoagulants), 2) Biologique (péricarde animal, dure 10–15 ans, dégénérescence), 3) TAVI (trans-cathéter type stent, patients plus jeunes/moins comorbides).", hint: "Chirurgie ouverte (mécanique/bio) vs cathéter (TAVI).", mnemonic: "« Méca = anticoagulants ; Bio = 10-15 ans ; TAVI = stent »." },
+          { q: "Structure histologique de la valve aortique (2 types cellulaires, 3 couches) ?", a: "2 types cellulaires : endothéliales (en surface) et interstitielles (homéostasie/structure). 3 couches : Fibrosa (collagène), Spongiosa (cellules interstitielles / protéoglycanes), Ventricularis (élastine).", hint: "F-S-V de la face aortique à la face ventriculaire.", mnemonic: "« F-S-V » : Fibrosa (Collagène) – Spongiosa (Protéoglycanes) – Ventricularis (Élastine)." },
+          { q: "Processus cellulaires et facteurs de risque de la calcification valvulaire ?", a: "Maladie active dégénérative : dysfonction endothéliale → activation myofibroblastique → transition ostéogénique → apoptose et calcification. FdR : âge, sexe masculin, syndrome métabolique, obésité, HTA, tabac, insuffisance rénale, hyperlipidémie, stress oxydant.", hint: "Les cellules valvulaires se comportent comme de l'os.", mnemonic: "« Endothélium → Myofibroblaste → Os (ostéogénique) »." },
+          { q: "Pourquoi les statines ont-elles échoué contre la sténose aortique malgré des débuts prometteurs ?", a: "Études humaines initiales rétrospectives (non randomisées → biais). Modèle animal : lapin (herbivore !) sous cholestérol faisant un simple dépôt lipidique, pas une vraie calcification. Sur 3 essais randomisés chez l'Homme : échec total (voire plus de calcification que placebo).", hint: "Herbivore + biais rétrospectif + 3 RCT négatifs.", mnemonic: "« Lapin herbivore ≠ calcification humaine → 3 RCT négatifs »." },
+          { q: "Qu'a révélé l'étude génétique GWAS sur la sténose aortique ?", a: "Un SNP sur le chromosome 6 dans le gène Lp(a), associé à des taux circulants élevés de Lp(a) et à un risque accru (même chez les hétérozygotes) ainsi qu'à la progression de la maladie.", hint: "Chromosome 6 et lipoprotéine particulière.", mnemonic: "« Chr 6 → Lp(a) »." },
+          { q: "Décrire la cascade moléculaire Lp(a) → Calcification valvulaire.", a: "Lp(a) porte les phospholipides oxydés (OxPL). Les macrophages valvulaires sécrètent Lp-PLA2 qui clive OxPL en LPC. L'autotaxine (ATX, portée par Lp(a)) convertit LPC en LPA → différenciation ostéoblastique, apoptose et minéralisation.", hint: "OxPL → LPC → LPA (enzymes Lp-PLA2 et ATX).", mnemonic: "« OxPL --(Lp-PLA2)--> LPC --(ATX)--> LPA = Os/Apoptose »." },
+          { q: "Quelles sont les thérapies visant à abaisser la Lp(a) ?", a: "Statines : aucun effet. Inhibiteurs de PCSK9 : -25 à 30 % (maintiennent les LDLr). Niacine : -20 % (effets secondaires). Nouveaux agents en essais randomisés Phase II : -30 % (études en cours).", hint: "PCSK9i (-25/30 %), Niacine (-20 %), Phase II (-30 %).", mnemonic: "« Statines 0 %, Niacine -20 %, PCSK9i/Phase II -30 % »." },
+          { q: "Quel est l'enjeu majeur restant après un remplacement valvulaire biologique ?", a: "La dégénérescence des bioprothèses (en 10–15 ans). Hypothèses : rejet immunitaire et thrombose des feuillets. Les futurs médicaments (anti-Lp(a)/PCSK9) pourraient aussi servir après remplacement.", hint: "Durée de vie limitée des valves biologiques.", mnemonic: "« Bioprothèse : rejet ou thrombose en 10-15 ans »." }
+        ]
+      },
+      {
+        id: "htap",
+        name: "Hypertension Pulmonaire (HTAP)",
+        icon: "🫁",
+        cards: [
+          { q: "Différences majeures entre circulation systémique et circulation pulmonaire ?", a: "Systémique : haute pression (120/80 mmHg), fortes résistances (paroi aortique épaisse). Pulmonaire : basse pression (capillaires 15–20 mmHg), faibles résistances (parois fines déformables), reçoit 100 % du DC (5–6 L/min) de sang pauvre en O₂ / riche en CO₂.", hint: "Haute pression vs basse pression, 100 % du DC.", mnemonic: "« Pulmonaire = Basse pression, 100 % du sang, parois souples »." },
+          { q: "Comment la pression pulmonaire reste-t-elle basse à l'effort malgré la hausse du débit cardiaque ?", a: "Grâce à 2 mécanismes capillaires : 1) Recrutement des capillaires fermés (divise la pression), 2) Distension des capillaires déjà ouverts (augmente le diamètre → baisse la pression).", hint: "Ouvrir les fermés et élargir les ouverts.", mnemonic: "« R-D » : Recrutement + Distension." },
+          { q: "Qu'est-ce que la vasoconstriction hypoxique et l'adaptation chronique à l'hypoxie ?", a: "Si l'O₂ respiré baisse, l'artère pulmonaire se contracte rapidement pour chasser le CO₂ et optimiser les échanges. En adaptation chronique : augmentation de l'hématocrite (production accrue de globules rouges pour transporter plus d'O₂).", hint: "Réflexe vasculaire aigu + globules rouges en chronique.", mnemonic: "« Aigu = constriction ; Chronique = ↑ hématocrite »." },
+          { q: "Définition hémodynamique, diagnostic et formes de l'HTAP ?", a: "PAP moyenne > 25 mmHg. Seule mesure fiable : cathétérisme cardiaque droit. HTAP primaire (rare : sporadique ou génétique) vs HTAP secondaire (fréquente : pathologies pulmonaires, cardiaques ou infections).", hint: "Seuil >25 mmHg et examen invasif droit.", mnemonic: "« PAPm > 25 mmHg au cathétérisme droit »." },
+          { q: "Stades évolutifs (Stade 2 et Stade 4) de l'HTAP et impact cardiaque ?", a: "Stade 2 : épaississement de l'artère pulmonaire (muscularisation). Stade 4 : formation de lésions plexiformes obstruant les artères = HTAP fixée irréversible. Impact cardiaque : hypertrophie du ventricule droit.", hint: "Muscularisation → Lésions plexiformes → VD.", mnemonic: "« Stade 2 = Muscle ; Stade 4 = Plexiformes (fixée) + Hypertrophie VD »." },
+          { q: "Les 3 facteurs physiopathologiques et voies intracellulaires de l'HTAP ?", a: "3 facteurs : 1) Dysfonction endothéliale (ET-1, 5-HT, NO), 2) Mutations de susceptibilité (BMPR2), 3) Inflammation (fractalkine). Convergent sur RhoA/ROCK et Smad → déséquilibre apoptose/survie et vasodilatation/vasoconstriction.", hint: "BMPR2, fractalkine, RhoA/ROCK, Smad.", mnemonic: "« Endothélium + BMPR2 + Fractalkine → RhoA/ROCK & Smad »." },
+          { q: "Balance vasoconstricteurs vs vasodilatateurs et rôle de la sérotonine dans l'HTAP ?", a: "Vasoconstricteurs augmentés : Endothéline-1 (ET-1), Sérotonine (5-HT), PDGF. Vasodilatateurs diminués : NO, Prostacycline. La sérotonine est surproduite et transportée dans la CML → prolifération + vasoconstriction. Voies Ca²⁺ et RhoK régulent MLCP/MLCK.", hint: "3 vasoconstricteurs ↑ vs 2 vasodilatateurs ↓.", mnemonic: "« ET-5HT-PDGF (↑) écrasent NO-PGI2 (↓) »." },
+          { q: "Médicaments ciblant la voie de l'Endothéline-1 dans l'HTAP ?", a: "Inhibiteurs des récepteurs ET-1 (ET_A/ET_B) : Bosentan, Sitaxentan, Ambrisentan. Bloquent vasoconstriction et prolifération des CML (efficacité parfois modeste).", hint: "Suffixe -sentan.", mnemonic: "« -sentan = bloque Endothéline »." },
+          { q: "Médicaments ciblant la voie du Monoxyde d'Azote (NO) dans l'HTAP ?", a: "Inhibiteurs de PDE-5 (Sildénafil, Tadalafil) : empêchent la dégradation du GMPc en GMP → ↑ PKG → vasodilatation et anti-prolifération. Le NO gazeux existe mais est peu spécifique (risque d'hypotension générale).", hint: "PDE-5 / Viagra / GMPc.", mnemonic: "« -afil (PDE-5) garde le GMPc intact »." },
+          { q: "Médicaments ciblant la voie de la Prostacycline (PGI₂) dans l'HTAP ?", a: "Prostacycline (issue de l'acide arachidonique) et analogues : Époprosténol (IV), Iloprost, Tréprostinil, Béraprost. Stimulent l'AMPc → vasodilatation et anti-prolifération.", hint: "Suffixe -prost et second messager AMPc.", mnemonic: "« -prost = PGI₂ → AMPc »." },
+          { q: "Quelles sont les 6 stratégies thérapeutiques globales de l'HTAP ?", a: "Diurétiques, anticoagulants, oxygénothérapie, médicaments vasodilatateurs (3 voies), perfusion IV de prostacycline, et transplantation cardio-pulmonaire en dernier recours.", hint: "Du symptomatique à la greffe.", mnemonic: "« D-A-O-V-P-T » : Diurétiques, Anticoagulants, O₂, Vasodilatateurs, Prostacycline IV, Transplantation." }
+        ]
+      },
+      {
+        id: "obesite",
+        name: "Obésité, Dyslipidémie & Diabète T2",
+        icon: "⚖️",
+        cards: [
+          { q: "Épidémiologie de l'obésité (évolution, France, Europe, social) et formule de l'IMC ?", a: "Hausse depuis 1981 (4–5 % → 10–14,5 %). France : 17 % d'obèses. Europe : 50 % en surpoids. Début plus précoce (20 ans), forte inégalité sociale (classes populaires ++). IMC = Poids (kg) / Taille (m)².", hint: "17 % France, 50 % Europe.", mnemonic: "« 17 % France, 50 % Europe, dès 20 ans »." },
+          { q: "Quelles sont les 3 preuves génétiques majeures de l'obésité dans le cours ?", a: "1) Indiens Pima : même génétique, mais 2× plus de DT2 en adoptant le mode de vie américain (gène + environnement). 2) Jumeaux : corrélation poids 0,66 (monozygotes) vs 0,26 (dizygotes), identique élevés ensemble ou séparés. 3) 18 loci IMC dont la région non codante du gène FTO (homozygotes plus à risque).", hint: "Pima, 0,66 vs 0,26, FTO.", mnemonic: "« Pima + Jumeaux (0,66/0,26) + FTO »." },
+          { q: "Voie de la leptine (satiété), mutations rares et leptinorésistance ?", a: "Tissu adipeux → Leptine → récepteur hypothalamique → neurones POMC/CART → MC4R → satiété. Déficit en leptine ou mutations récepteur/MC4R → obésité sévère précoce (faim incontrôlable). Chez l'obèse : leptine élevée mais leptinorésistance (invalidation d'OB-RGRP augmente le récepteur et protège).", hint: "Leptine → POMC/CART → MC4R.", mnemonic: "« Leptine → POMC → MC4R = Stop faim »." },
+          { q: "Rôle de la ghréline, du métabolisme basal, de l'activité et de la thermogenèse ?", a: "Ghréline : produite par l'estomac vide → induit la prise alimentaire. Le métabolisme basal n'a pas d'impact prouvé sur la résistance à la prise de gras, contrairement à l'activité physique (NEAT) et à la thermogenèse.", hint: "Hormone de l'estomac vide.", mnemonic: "« Ghréline = le ventre Grogne »." },
+          { q: "Morphologie pomme vs poire et enseignement de la lipodystrophie congénitale (BSCL) ?", a: "Pomme (viscéral) = haut risque de diabète. Poire (sous-cutané) = métaboliquement sain. BSCL (quasi-absence de tissu adipeux) → stockage ectopique (cœur, foie) → stéatose et insulino-résistance ; greffer du tissu adipeux sous-cutané (pas viscéral) restaure la tolérance au glucose.", hint: "Le gras sous-cutané est un tampon protecteur.", mnemonic: "« Poire/Sous-cutané = coffre-fort sain ; BSCL = pas de coffre → déborde dans le foie/cœur »." },
+          { q: "Expliquer l'hypothèse de la limite d'expansion du tissu adipeux.", a: "Incapacité à stocker davantage de lipides + lipolyse non réprimée par l'insulino-résistance → débordement (spillover) de lipides, adipokines et vésicules extracellulaires vers cœur, foie, muscles et intestin → lipotoxicité et glucotoxicité → maladies cardiométaboliques.", hint: "Quand l'adipocyte est plein, ça déborde ailleurs.", mnemonic: "« Limite atteinte → Spillover → Lipo/Glucotoxicité »." },
+          { q: "Rôles des macrophages, de la fibrose et de l'hypoxie dans le tissu adipeux obèse ?", a: "Macrophages nettoient les adipocytes morts → cellules spumeuses → TNF-α → insulino-résistance (les supprimer par DTR n'empêche pas l'obésité). Fibrose : corrélée aux mauvais répondeurs à la chirurgie bariatrique. Hypoxie (signée par HIF-1) : croissance adipocytes > vaisseaux → insulino-résistance.", hint: "TNF-α, chirurgie bariatrique, HIF-1.", mnemonic: "« M-F-H » : Macrophages (TNF-α), Fibrose (échec bariatrique), Hypoxie (HIF-1)." },
+          { q: "Mécanisme de l'insulino-résistance musculaire et conséquence cardiaque des lipides ectopiques ?", a: "Muscle squelettique = organe le plus touché. Expérience rat (lipides + insuline) : l'activité PI3K est bloquée → défaut post-récepteur induit par les lipides libres intracellulaires. Dans le myocarde, les dépôts ectopiques induisent une dysfonction diastolique (cœur rigide).", hint: "Voie PI3K post-récepteur.", mnemonic: "« Lipides libres → PI3K bloquée (post-récepteur) »." },
+          { q: "Comparer hypercholestérolémie familiale et dyslipidémie mixte de l'obésité.", a: "Hypercholestérolémie familiale : LDL-cholestérol très élevé. Dyslipidémie métabolique mixte (obésité) : Triglycérides (TG) élevés et HDL-cholestérol bas (+ accumulation de remnants).", hint: "LDL seul vs TG↑ / HDL↓.", mnemonic: "« Familiale = LDL↑ ; Obésité/Mixte = TG↑ + HDL↓ »." },
+          { q: "Comment se forment les lipoprotéines remnants et pourquoi sont-elles très athérogènes ?", a: "Hydrolyse des chylomicrons et VLDL par la LPL → remnants. Dans l'obésité : ↑ chylomicrons alimentaires + ↑ stockage hépatique + ↑ lipogenèse de novo (TAG). Les remnants s'accumulent dans les cellules spumeuses encore plus que les LDL → athérosclérose.", hint: "Résidus de LPL + cellules spumeuses > LDL.", mnemonic: "« Remnants > LDL pour créer des cellules spumeuses »." },
+          { q: "Rôles de GPIHBP1, APOC3 et ANGPTL3 sur la LPL (et pistes thérapeutiques) ?", a: "GPIHBP1 fixe la LPL sur les cellules endothéliales (si muté : pas d'hydrolyse → athérosclérose). APOC3 et ANGPTL3 inhibent naturellement la LPL. Thérapies : antisens anti-APOC3 (↓ TG) ; anticorps anti-ANGPTL3 (↓ TG, ↓ cholestérol total, ↓ plaques d'athérome).", hint: "1 ancre + 2 freins naturels de la LPL.", mnemonic: "« GPIHBP1 = Ancre ; APOC3 & ANGPTL3 = Freins à bloquer »." },
+          { q: "Transport inverse du cholestérol (schéma : ABCA1, LCAT, CETP, SRB1, LDLr) ?", a: "Le cholestérol libre (FC) sort des cellules périphériques via ABCA1 vers ApoA1/HDL, est estérifié (CE) par LCAT, puis capté par le foie via SRB1 (ou transféré aux lipoprotéines ApoB/LDL via CETP puis capté par LDLr).", hint: "De la cellule périphérique vers le foie.", mnemonic: "« ABCA1 (sort) → LCAT (estérifie) → HDL → SRB1 (foie) »." },
+          { q: "Diagnostic et seuils glycémiques du diabète de type 2 (DT2) ?", a: "Hyperglycémie chronique : glycémie aléatoire > 2 g/L, glycémie à jeun élevée (seuil clinique ≥ 1,26 g/L ; noté >1,16 dans le cours). 3 outils diagnostiques : glycémie, hémoglobine glyquée (HbA1c), hyperglycémie provoquée par voie orale (HGPO).", hint: "3 examens + seuil >2 g/L.", mnemonic: "« Glycémie + HbA1c + HGPO »." },
+          { q: "Origine et mode d'action des incrétines (GIP et GLP-1) ?", a: "Produites par les cellules endocrines intestinales à partir du gène du glucagon. Le pic de GLP-1 précède légèrement l'insuline et agit en synergie avec le glucose pour potentialiser la sécrétion d'insuline.", hint: "Intestin + gène du glucagon + effet synergique.", mnemonic: "« GLP-1 annonce le glucose et booste l'insuline »." },
+          { q: "Actions de l'insuline sur le foie, le muscle et le tissu adipeux ?", a: "Foie : stoppe la production de glucose, active glycogenèse et conversion en lipides. Muscle : entrée du glucose via GLUT4 (+ glycogène). Tissu adipeux : inhibe la lipolyse (activée par l'adrénaline) et favorise le stockage des lipides.", hint: "Hormone anabolisante de stockage sur 3 organes.", mnemonic: "« Foie stocke/stoppe, Muscle ouvre GLUT4, Gras garde ses TG »." },
+          { q: "Histoire naturelle du DT2 : quel est le moment de bascule entre pré-diabète et DT2 ?", a: "En surpoids (pré-diabète) : insulino-résistance (surtout musculaire) compensée par hyperinsulinémie sans hyperglycémie. Bascule vers DT2 : atteinte des cellules β (seuil critique) → perte du pic rapide d'insuline (liée en partie à ↓ GLP-1) → hyperglycémie.", hint: "Épuisement pancréatique + perte du pic précoce.", mnemonic: "« Pré-diabète = β compense ; DT2 = β craque »." },
+          { q: "Qu'est-ce que la glucotoxicité et la glucolipotoxicité dans le DT2 ?", a: "L'exposition chronique à un excès de glucose (glucotoxicité) et de lipides (glucolipotoxicité, typique des sujets obèses) altère la fonction des cellules β pancréatiques et induit leur mort cellulaire.", hint: "Ce qui tue les cellules β.", mnemonic: "« Trop de sucre + gras = poison pour les cellules β »." },
+          { q: "Principales complications du DT2 et son lien avec l'insuffisance cardiaque ?", a: "Atteintes cérébro-vasculaires, yeux (rétine), reins, pied diabétique, et surtout complications cardiovasculaires (diminuent l'espérance de vie). Cause majeure d'IC, pouvant altérer à la fois la fonction systolique et la fonction diastolique.", hint: "Organes micro/macrovasculaires + 2 types d'IC.", mnemonic: "« Cœur, Cerveau, Yeux, Reins, Pieds »." }
+        ]
+      },
+      {
+        id: "foie",
+        name: "Maladies Métaboliques du Foie (MASLD)",
+        icon: "🧬",
+        cards: [
+          { q: "Définitions (stéatose, NAFLD → MASLD) et épidémiologie ?", a: "Stéatose = ≥ 5 % de gouttelettes lipidiques dans le foie. Touche 25 % de la population générale ; 2e cause de transplantation hépatique aux USA (+ chez les hommes). NAFLD (excluant l'alcool) est devenu MASLD (englobe toutes les stéatoses métaboliques, avec ou sans alcool).", hint: "5 %, 25 %, 2e cause de greffe USA.", mnemonic: "« 5 % = seuil gras ; 25 % = population ; MASLD = Métabolique avant tout »." },
+          { q: "Définir la NASH et les stades de fibrose hépatique (F0 à F4) ?", a: "NASH = Stéatose + inflammation lobulaire + ballonisation des hépatocytes. Fibrose : F0 à F4 → F2 = fibrose significative, F3 = fibrose avancée, F4 = cirrhose (risque de cancer hépatique / CHC).", hint: "3 critères histologiques pour la NASH ; F2/F3/F4.", mnemonic: "« NASH = S-I-B » (Stéatose + Inflammation + Ballonisation)." },
+          { q: "Facteurs de risque (comorbidités, génétique, alimentation) de la MASLD ?", a: "Comorbidités : obésité, syndrome métabolique, insulino-résistance, dyslipidémie, HTA. Génétique : variants PNPLA3 et TM6SF2 (expliquent l'évolution vers cirrhose). Alimentation : alcool, cholestérol, et surtout fructose (néolipogenèse hépatique > glucose).", hint: "2 gènes + 1 sucre très lipogène.", mnemonic: "« PNPLA3 / TM6SF2 + Fructose = foie gras express »." },
+          { q: "Diagnostic invasif vs non invasif (limites de l'échographie et rôle du FibroScan) ?", a: "Confirmation invasive : biopsie hépatique. Non invasifs : marqueurs sanguins (fibrose), échographie (détecte le gras mais PAS l'inflammation ni la ballonisation), FibroScan (impulsion mesurant la dureté/fibrose : F0-2 < 8,8 ; F2/3 8,8–12 ; F3/4 12–38,6 ; F4 > 38,6 kPa).", hint: "Écho = gras seul ; FibroScan = dureté.", mnemonic: "« Écho voit le gras, FibroScan mesure la dureté »." },
+          { q: "Quelles sont les 3 sources d'acides gras accumulés dans le foie (et leurs parts) ?", a: "1) Lipolyse adipocytaire = 59 % (majoritaire, due à l'insulino-résistance du tissu adipeux), 2) Lipogenèse de novo (SREBP-1c → ACC, FAS, SCD1) = 26 %, 3) Alimentation via les chylomicrons (~15 %).", hint: "59 % + 26 % + ~15 %.", mnemonic: "« ~60 % Gras périphérique, ~25 % Fabriqué sur place, ~15 % Assiette »." },
+          { q: "Cascade physiopathologique de l'excès d'AG jusqu'à la fibrose hépatique ?", a: "Excès d'AG → lipides lipotoxiques → stress du RE + stress oxydant + activation inflammasome → apoptose/nécroptose → libération de cytokines (IL-1β, IL-6, IL-18, TNF-α, TGF-β) → recrutement immunitaire (cellules de Kupffer, lymphocytes, neutrophiles) + activation des cellules stellaires hépatiques → fibrose.", hint: "3 stress cellulaires → mort → cellules stellaires.", mnemonic: "« Lipotoxicité → RE/Oxydant/Inflammasome → Stellaires → Fibrose »." },
+          { q: "Quelles sont les règles hygiéno-diététiques efficaces dans la MASLD ?", a: "Régime méditerranéen, activité physique, perte de poids de 7 à 10 % (très efficace), limiter le fructose et l'alcool.", hint: "Pourcentage clé de perte de poids.", mnemonic: "« -7 à 10 % de poids = meilleur médicament actuel »." },
+          { q: "Quel est l'objectif strict des essais cliniques contre la NASH/MASLD ?", a: "Diminuer à la fois la NASH ET la fibrose (pas l'un sans l'autre).", hint: "Double critère obligatoire.", mnemonic: "« NASH ET Fibrose ensemble »." },
+          { q: "Rôle de PPARα et résultats des essais PPAR / pan-PPAR dans la MASLD ?", a: "PPARs (hétérodimères PPAR/RXR sur PPRE) régulent lipides et inflammation. PPARα active la β-oxydation des AG (sa délétion hépatocytaire cause une stéatose à jeun). Agoniste PPARα pur : efficace chez la souris mais non significatif à 1 an chez l'Homme → piste prometteuse des agonistes pan-PPAR (α/β/γ, ex : lanifibranor).", hint: "β-oxydation ; échec sélectif vs pan-PPAR.", mnemonic: "« PPARα brûle les graisses ; Pan-PPAR frappe les 3 »." },
+          { q: "Pourquoi cibler le récepteur THRβ hépatique dans la MASLD et quels résultats ?", a: "Les patients hypothyroïdiens font plus de NAFLD et ont plus de LDL-c. Cibler THRβ sélectivement dans le foie active la β-oxydation et diminue les gènes fibrotiques. Après 1 an de traitement chez l'Homme : amélioration significative de la NASH ET de la fibrose (sans effet sur le poids).", hint: "Hormone thyroïdienne sélective du foie.", mnemonic: "« THRβ = Thyroïde hépatique anti-NASH et anti-fibrose »." },
+          { q: "Effets bénéfiques et limites de l'hépatokine FGF-21 chez l'Homme ?", a: "Hormone sécrétée par le foie. Chez l'Homme : pas d'effet sur la glycémie, mais perte de poids, baisse des triglycérides et doublement des patients améliorant leur fibrose à 24 semaines. Limite : effets secondaires digestifs importants (diarrhées, vomissements).", hint: "Efficace fibrose/poids/TG, mais tolérance digestive.", mnemonic: "« FGF-21 : 2× mieux fibrose, mais diarrhées/vomissements »." },
+          { q: "Citer les autres grandes familles thérapeutiques en test (et quelques échecs) sur le schéma MASLD ?", a: "Lipogenèse : Aramchol (SCD1), Firsocostat (iACC). FXR : Acide obéticholique. Antioxydant : Vitamine E. Antidiabétiques : agonistes GLP-1 (liraglutide, sémaglutide), double agoniste GLP-1/GIP (tirzépatide), iSGLT2. Échecs barrés : elafibranor, seladelpar, cenicriviroc, emricasan, simtuzumab, pentoxifylline.", hint: "Inhibiteurs lipogenèse, FXR, Vit E, antidiabétiques.", mnemonic: "« SCD1/ACC (lipogenèse) + FXR + GLP-1/GIP »." },
+          { q: "Quels facteurs externes et tissus périphériques modulent la MASLD selon le schéma ?", a: "Facteurs influents : cholestérol et microbiote intestinal. Voies périphériques d'utilisation/élimination : thermogenèse du tissu adipeux brun, muscle squelettique, élimination urinaire.", hint: "Microbiote + tissu adipeux brun + muscle.", mnemonic: "« Microbiote influence ; Brun & Muscle consomment »." }
+        ]
+      },
+      {
+        id: "asthme",
+        name: "Asthme",
+        icon: "💨",
+        cards: [
+          { q: "Définition, critères diagnostiques et épidémiologie de l'asthme ?", a: "Atteinte des bronches et bronchioles, très variable dans le temps et l'intensité. Diagnostic : symptômes respiratoires non spécifiques + obstruction bronchique variable + inflammation bronchique. Prévalence : 6–7 % (~1 000 décès/an).", hint: "3 éléments diagnostiques ; 6–7 %.", mnemonic: "« Variable + Obstruction + Inflammation ; 6-7 % »." },
+          { q: "Traitement de base, problème de l'asthme moyen et poids de l'asthme sévère ?", a: "Base : corticoïdes inhalés ± bronchodilatateurs (cycle évaluation-traitement). Asthme moyen : problème principal = observance thérapeutique. Asthme sévère (traitement maximal bien pris mais insuffisant) : 4 % des asthmatiques mais 60 % des coûts.", hint: "4 % vs 60 %.", mnemonic: "« 4 % sévères = 60 % des coûts ; Moyens = oublient leur traitement »." },
+          { q: "Quelles sont les 3 composantes physiopathologiques de l'asthme ?", a: "1) Hyperréactivité bronchique (contraction excessive des CML aux facteurs environnementaux). 2) Inflammation chronique (alarmines épithéliales → LT helper / immunité). 3) Remodelage tissulaire (dysfonction épithéliale, perte cils, hypersécrétion mucus, TEM, épaississement membrane basale, hyperplasie/hypertrophie CML).", hint: "Triangle autour de l'asthme : HRB, Inflammation, Remodelage.", mnemonic: "« H-I-R » : Hyperréactivité – Inflammation – Remodelage." },
+          { q: "Endotype Type 2 (T2) : prévalence et rôles précis d'IL-4, IL-5 et IL-13 ?", a: "Prévalence : 45–50 %. IL-4 : intensifie la réponse et stimule les LT2. IL-5 : stimule la moelle osseuse → dégranulation d'histamine renforçant la réponse. IL-13 : renforce la contraction musculaire bronchique.", hint: "45–50 % ; 3 interleukines clés.", mnemonic: "« IL-4 = LT2 ; IL-5 = Moelle/Histamine ; IL-13 = Contraction »." },
+          { q: "Endotypes Non-T2 : prévalence, cytokines et sensibilité aux corticoïdes ?", a: "1) Non-T2 neutrophilique (20 %) : cytokines IL-17A et IL-22. 2) Non-T2 paucigranulocytaire (35–45 %) : remodelage non inflammatoire → NON traitable par corticostéroïdes.", hint: "Neutrophilique (IL-17A/22) vs Paucigranulocytaire (cortico-résistant).", mnemonic: "« Neutro = 17A/22 ; Pauci = pas d'inflammation = pas de corticoïdes »." },
+          { q: "Conséquences du remodelage bronchique et traitements spécifiques de l'asthme sévère ?", a: "Remodelage associé à la sévérité (lésions semi-réversibles à irréversibles, diminution de la lumière bronchique). Asthme sévère : maîtrise des inhalateurs + comorbidités, biothérapies (anticorps monoclonaux), ou thermoplastie bronchique (réduction thermique de l'épaisseur de la paroi).", hint: "Biothérapies + traitement thermique physique.", mnemonic: "« Sévère = Ac monoclonaux ou Thermoplastie »." },
+          { q: "Prélèvements dans l'asthme : ordre leucocytaire et dilemme sang vs endoscopie ?", a: "Abondance : Neutrophiles > lymphocytes > mastocytes > éosinophiles/basophiles. On dose les éosinophiles dans le sang (rares), mais le sang reflète mal les bronches ; l'endoscopie bronchique est représentative mais peut déclencher des spasmes musculaires.", hint: "Sang = facile mais peu représentatif ; bronches = spasmes.", mnemonic: "« Sang = biaisé ; Endoscopie = spasmes »." },
+          { q: "Modèles animaux de l'asthme : comparer souris, rat et cochon d'Inde (et culture cellulaire).", a: "Souris (plus utilisée : beaucoup d'anticorps, mais petits poumons) et rat. Cochon d'Inde : excellent modèle (fait spontanément de l'asthme), mais manque d'anticorps connus. Culture cellulaire : impossible à induire in vitro, prélèvements primaires se dégradent vite.", hint: "Avantage anticorps vs physiologie.", mnemonic: "« Souris = outils/anticorps ; Cochon d'Inde = vrai asthme sans anticorps »." },
+          { q: "Comment induit-on l'inflammation asthmatique chez la souris ?", a: "Inhalation/instillation sous anesthésie d'ovalbumine (albumine) ou d'allergènes (acariens, moisissures). Avec adjuvant : très faible hétérogénéité des réponses ; sans adjuvant : plus grande hétérogénéité (plus proche de la clinique).", hint: "Albumine ou acariens/moisissures ± adjuvant.", mnemonic: "« Adjuvant = réponses uniformes ; Sans = variabilité réaliste »." },
+          { q: "Rôle de la protéine Rac dans la contraction des CML bronchiques ?", a: "Cible nouvelle agissant sur le muscle lisse (peu ciblé aujourd'hui). L'inhibition de Rac chez la souris sensibilisée réduit significativement la contraction des CML bronchiques en intervenant dans la voie calcique.", hint: "Muscle lisse + voie calcique.", mnemonic: "« Rac bloque la contraction via le Ca²⁺ »." },
+          { q: "Rôle de Rac dans le remodelage bronchique et stratégie vers la clinique humaine ?", a: "La prolifération des CML induite par bFGF et PDGF dépend de l'activation de Rac (corrélée à l'aire des CML dans la paroi). Rac étant ubiquitaire, la stratégie vise d'abord Rac puis ses régulateurs spécifiques des CML pour un traitement humain sûr.", hint: "bFGF/PDGF + protéine ubiquitaire.", mnemonic: "« Rac = ubiquitaire → cibler ses régulateurs spécifiques CML »." }
+        ]
+      },
+      {
+        id: "pneumonie",
+        name: "Pneumonie",
+        icon: "🦠",
+        cards: [
+          { q: "Définition, SpO₂ normale, imagerie et exemple de germe dans la pneumonie ?", a: "Infection des voies respiratoires inférieures (tissu pulmonaire). SpO₂ normale : 95–100 %. Radiographie : condensation blanche. Analyse des sécrétions : ex. Haemophilus influenzae. En réa : hausse momentanée de la FiO₂ (>21 %).", hint: "95–100 %, condensation blanche.", mnemonic: "« Blanc à la radio = poumon infecté ; SpO₂ 95–100 % »." },
+          { q: "Classifier les pneumonies : CAP, HCAP, HAP et VAP (gravité et germes) ?", a: "CAP (communautaire) : moins grave (sauf fragiles ; ex : Streptococcus pneumoniae, légionellose). HCAP (associée aux soins) inclut HAP (hôpital) et VAP (acquise sous ventilation mécanique) : plus graves et plus mortelles.", hint: "Communauté vs Hôpital vs Ventilateur.", mnemonic: "« CAP (dehors) < HCAP / HAP (hôpital) / VAP (ventilateur) »." },
+          { q: "Taux d'échec des antibiotiques en réanimation et les 2 problèmes majeurs ?", a: "30 % d'échec en réanimation. 2 problèmes liés au spectre : 1) Altération des microbiotes (cutané, digestif, respiratoire), 2) Résistance aux antibiotiques.", hint: "30 % + microbiote + résistance.", mnemonic: "« 30 % échec = Microbiote détruit + Antibiorésistance »." },
+          { q: "Comment l'intubation modifie-t-elle le microbiote et la physiologie pulmonaire ?", a: "Plus l'intubation dure, plus les bactéries du microbiote digestif envahissent les poumons (↑ nutriments, ↑ biomasse), avec ↓ diversité microbienne, ↓ clairance mucociliaire et ↓ surfactants.", hint: "Migration digestive + perte de défense mécanique.", mnemonic: "« Intubation = microbiote digestif monte, diversité & clairance chutent »." },
+          { q: "Quelles sont les modifications immunitaires dans la pneumonie sous ventilation ?", a: "Élévation des cytokines anti-inflammatoires et diminution des cytokines pro-inflammatoires, des macrophages et des cellules dendritiques (immunodépression locale).", hint: "Paradoxe anti-inflammatoire ↑ / pro-inflammatoire ↓.", mnemonic: "« Réa/Intubation = immunité locale endormie »." },
+          { q: "Qu'est-ce que la symbiose dans le contexte pulmonaire ?", a: "État d'équilibre sain du microbiote pulmonaire (diversité préservée, clairance et immunité fonctionnelles), rompu lors de la pneumonie, de l'intubation ou de l'antibiothérapie.", hint: "État sain du microbiote.", mnemonic: "« Sain = Symbiose »." },
+          { q: "Quels sont les 6 éléments clés de conception d'un projet de recherche (slide Pneumonie) ?", a: "1) Samples (crachats/biopsies), 2) Data, 3) Data storage (serveur), 4) Design des données, 5) Ethics & legal, 6) Risk assessment (croiser ce qui est très grave et très probable).", hint: "De l'échantillon au risque et à l'éthique.", mnemonic: "« S-D-S-D-E-R » : Samples, Data, Storage, Design, Ethics, Risk." }
+        ]
+      },
+      {
+        id: "fpi",
+        name: "Fibrose Pulmonaire Idiopathique (FPI)",
+        icon: "🕸️",
+        cards: [
+          { q: "Définition, terrain et pronostic de la fibrose pulmonaire idiopathique (FPI) ?", a: "Pneumopathie interstitielle idiopathique (non liée à un médicament ou une exposition) de la personne âgée. Le poumon se rétracte et se regonfle mal. Survie sans traitement : 3 à 4 ans (décès par insuffisance respiratoire).", hint: "3 à 4 ans sans traitement, cause inconnue.", mnemonic: "« FPI = 3-4 ans, poumon rétracté »." },
+          { q: "Comment se traduit la FPI sur la courbe spirométrique débit-volume ?", a: "Syndrome restrictif avec baisse de la FVC (Forced Vital Capacity) : volumes inspiratoires et expiratoires diminués ; la courbe est un « modèle réduit » de la courbe normale avec les mêmes pentes.", hint: "Modèle réduit à pentes identiques.", mnemonic: "« Restrictif = courbe en miniature, mêmes pentes »." },
+          { q: "Profils évolutifs et traitements actuels de la FPI (efficacité et effets secondaires) ?", a: "3 évolutions imprévisibles (par crises, rapide, lente) → tout le monde est traité. Seul curatif : greffe pulmonaire (limite d'âge). 2 antifibrotiques réduisent la progression de 50 % : Pirfénidone (photophobie ++) et Nintédanib (diarrhées aiguës).", hint: "-50 %, photophobie vs diarrhées.", mnemonic: "« Pirfénidone = Photophobie (P-P) ; Nintédanib = Diarrhées »." },
+          { q: "Rôles du TGF-β et du CTGF dans la physiopathologie de la FPI ?", a: "Génétique + agressions alvéolaires répétées → dépôt de MEC (collagène). TGF-β déclenche la transition épithélio-mésenchymateuse, la migration épithéliale, la prolifération des fibroblastes/myofibroblastes et induit CTGF (médiateur central du remodelage et de la fibrose).", hint: "TGF-β en amont, CTGF médiateur central.", mnemonic: "« TGF-β allume CTGF → Myofibroblastes + Collagène »." },
+          { q: "Équilibre quotidien du collagène : rôles de MMP-1 et TIMP-1 ?", a: "10 % du collagène pulmonaire est dégradé et renouvelé chaque jour par MMP-1, qui est inhibée/régulée par TIMP-1. Si TIMP-1 augmente fortement, le collagène n'est plus dégradé et s'accumule.", hint: "10 %/jour ; ciseaux (MMP-1) vs frein (TIMP-1).", mnemonic: "« MMP-1 coupe 10 %/jour ; TIMP-1 bloque les ciseaux »." },
+          { q: "Comparer les 2 souches murines du modèle FPI (Bléomycine/irradiation) : C57BL/6 vs Balb/c.", a: "C57BL/6 : fibrose sévère, pic précoce de TGF-β et CTGF, forte upregulation de TIMP-1 (pic à J7 puis baisse J14). Balb/c : jamais de fibrose, pas d'upregulation de TIMP-1 (bien que leurs fibroblastes répondent au TGF-β).", hint: "Sensible vs résistante, cinétique TIMP-1.", mnemonic: "« C57BL/6 = Fibrose ++ (TIMP-1↑) ; Balb/c = Bloquée/Résistante »." },
+          { q: "Que démontre l'injection d'AdCTGF + Bléomycine chez les souris résistantes Balb/c ?", a: "Elle induit une augmentation de TIMP-1 (similaire aux C57BL/6) et crée une fibrose dès J14 qui se maintient dans le temps (confirmé par LBA et coupes : inflammation, collagène, fibroblastes) → prouve le rôle causal clé de CTGF.", hint: "Rend la souris résistante fibrotique dès J14.", mnemonic: "« AdCTGF + Bléo = brise la résistance des Balb/c dès J14 »." },
+          { q: "Intérêt du dosage sanguin de CTGF et de l'anticorps Pamrevlumab ?", a: "Plus le CTGF sanguin est élevé, plus la dégradation du collagène est mauvaise. Pamrevlumab (anticorps anti-TGF-β1/voie CTGF dans le cours) offre aussi ~50 % de réduction de la fibrose avec potentiellement beaucoup moins d'effets secondaires.", hint: "~50 % mais mieux toléré.", mnemonic: "« Pamrevlumab = -50 % sans les EI lourds »." },
+          { q: "Quelles autres voies accompagnent TGF-β/CTGF sur le schéma cellulaire de la FPI ?", a: "Wnt/FRZ/β-caténine (morphogenèse), intégrines/fibronectine/HSPGs (adhésion et migration cellulaire), VEGF (angiogenèse et perméabilité vasculaire), et inhibition des gènes cibles BMP4/7.", hint: "Wnt, intégrines, VEGF, BMP.", mnemonic: "« Wnt (morpho) + Intégrines (migration) + VEGF (vaisseaux) »." },
+          { q: "Outils expérimentaux utilisés dans l'étude préclinique de la FPI ?", a: "Quantification ARNm (TGF-β, TIMP-1 normalisé par 18S), lavage broncho-alvéolaire (analyse des cellules alvéolaires), et coupes histologiques pulmonaires (inflammation, collagène, fibroblastes).", hint: "ARNm/18S, LBA, coupes.", mnemonic: "« 18S (ARNm) + LBA (cellules) + Coupes (collagène) »." }
+        ]
+      },
+      {
+        id: "annale",
+        name: "Annale & Questions Types d'Examen",
+        icon: "📝",
+        cards: [
+          { q: "[Annale Q1] Expliquer brièvement ce qu'est la septicémie / choc septique.", a: "Dysfonctionnement organique potentiellement mortel causé par une réponse déréglée de l'hôte à une infection. Le choc septique est une infection généralisée associée à une IC aiguë : inflammation systémique → hypotension artérielle → hypoperfusion des organes → défaillance multiviscérale → décès.", hint: "Définition officielle + cascade en 4 flèches.", mnemonic: "« Infection → Inflammation systémique → Hypotension → Défaillance »." },
+          { q: "[Annale Q2a] Résumer le protocole du modèle porcin de choc septique (Frise Fig. 1).", a: "Chirurgie (1h) + sang ELISA → Repos (1–4h) jusqu'à paramètres normalisés (Baseline) → Injection i.p. de 3 g/kg de matières fécales → Induction (4–6h) jusqu'au choc septique (MAP < 60 mmHg, Lactate ≥ 2 mmol/L, >4h post-baseline) → 1-hour-bundle (30 mL/kg cristalloïdes, ATB large spectre, noradrénaline) + Phase thérapeutique 8h (Méropénème/Vancomycine, noradrénaline pour MAP > 65 mmHg, bolus si SVV > 12 %). Total : 14–19h.", hint: "Chirurgie → Repos → 3 g/kg fèces → Choc (<60 / ≥2) → Thérapie 8h.", mnemonic: "« 3 g/kg → MAP < 60 & Lactate ≥ 2 → Bundle 1h + 8h réa »." },
+          { q: "[Annale Q2b] Citer les forces méthodologiques de ce modèle porcin de sepsis.", a: "1) Grand modèle complexe au système cardiovasculaire proche de l'Homme, 2) Monitoring hémodynamique invasif, 3) Respect du temps individuel (baseline et développement du choc), 4) Inoculum bactérien défini, 5) Thérapie de soutien réaliste (comme en réa clinique).", hint: "Taille/physiologie + individualisation + réa.", mnemonic: "« Porc = Proche Homme + Temps individuel + Réa réaliste »." },
+          { q: "[Annale Q3] Ce modèle porcin est-il pertinent ? Justifier (force + limite sur Fig. 2).", a: "OUI au stade choc (S) : le lactate monte de ~1,5 à ~4 mmol/L (> 2 mmol/L) et la MAP chute de ~75–80 à < 60 mmHg (SAP et DAP chutent aussi significativement), reproduisant la septicémie. LIMITE majeure : retour rapide aux valeurs normales dès S+1h sous traitement (ne reflète pas l'échec thérapeutique humain).", hint: "Chiffres de lactate et MAP à S vs S+1h.", mnemonic: "« S = réaliste (Lactate 4, MAP <60) ; S+1h = trop vite guéri (limite) »." },
+          { q: "[Type Examen] Analyser l'échec translationnel des statines dans la sténose aortique (modèle animal vs clinique).", a: "Deux biais majeurs : 1) Études cliniques initiales rétrospectives non randomisées (groupes non comparables) ; 2) Modèle lapin herbivore sous cholestérol produisant un simple épaississement lipidique (réversible) et non une calcification ostéogénique active. Résultat : échec sur 3 essais cliniques randomisés.", hint: "Critiquer le design clinique ET le choix de l'espèce animale.", mnemonic: "« Rétrospectif biaisé + Lapin herbivore = faux positif »." },
+          { q: "[Type Examen] Comment le modèle Tgβ3 répond-il à la question « œuf ou poule » dans l'ICFEp ?", a: "Par un suivi longitudinal de 4 groupes (mâles/femelles sains vs Tgβ3) durant le vieillissement : les anomalies endothéliales (↓ NO via eNOS, ↑ O₂⁻) apparaissent dès 30 semaines, avant la dysfonction diastolique avérée à 45 semaines → la dysfonction endothéliale précède la dysfonction diastolique.", hint: "Comparer les temps 30 sem et 45 sem.", mnemonic: "« 30 sem (Endothélium) avant 45 sem (Diastole) »." },
+          { q: "[Type Examen] Interpréter l'expérience Bléomycine + AdCTGF chez Balb/c vs C57BL/6 (graphiques TIMP-1).", a: "Sous TGF-β1 ou bléomycine seule, seule C57BL/6 sur-exprime TIMP-1 et développe une fibrose. L'apport d'AdCTGF + bléomycine chez la souris résistante Balb/c fait grimper TIMP-1 au niveau de C57BL/6 et induit une fibrose durable dès J14 → démontre le rôle causal de CTGF dans le blocage de la dégradation du collagène.", hint: "Gain de fonction chez la souche résistante.", mnemonic: "« AdCTGF rend la Balb/c fibrotique = preuve causale »." },
+          { q: "[Type Examen] Comment choisir entre RR/RA et Odds Ratio selon le design d'une étude ?", a: "Étude de cohorte (longitudinale, sujets sains suivis → incidence connue) : on calcule RR = R₁/R₀ et RA = (R₁−R₀)/R₁. Étude cas-témoin (transversale, malades vs sains → pas d'incidence) : on calcule l'Odds Ratio OR = (a×d)/(b×c).", hint: "Cohorte = incidence ; Cas-témoin = cotes.", mnemonic: "« Cohorte → RR/RA ; Cas-témoin → OR »." },
+          { q: "[Type Examen] Expliquer le passage de l'obésité à l'insulino-résistance puis au DT2 avéré.", a: "Limite d'expansion adipocytaire + inflammation (macrophages/TNF-α) + hypoxie (HIF-1) → spillover lipidique → lipides intramyocellulaires bloquant PI3K (insulino-résistance post-récepteur) → hyperinsulinémie compensatrice (pré-diabète). Bascule vers DT2 quand la glucolipotoxicité détruit/épuise les cellules β (+ ↓ GLP-1) → perte du pic d'insuline → hyperglycémie.", hint: "Enchaîner tissu adipeux → muscle (PI3K) → pancréas (cellules β).", mnemonic: "« Adipocyte plein → Muscle PI3K bloqué → Pancréas épuisé »." },
+          { q: "[Type Examen] Justifier l'intérêt d'une combinaison comme l'ARNI plutôt que deux molécules sur la même cible.", a: "Combiner deux molécules sur la même cible n'apporte pas de synergie et majore les effets indésirables. L'ARNI combine deux voies complémentaires : blocage AT1 (supprime vasoconstriction Ang II) + inhibition de la néprilysine par le sacubitril (préserve les peptides natriurétiques → vasodilatation via GMPc), potentialisant l'effet antihypertenseur et cardioprotecteur.", hint: "Synergie de 2 voies opposées (bloquer le vasoconstricteur + booster le vasodilatateur).", mnemonic: "« ARNI = Frein sur Ang II + Accélérateur sur peptides natriurétiques »." }
+        ]
+      }
+    ];
+
+    /* ========================================================================
+       2. CONSTANTES & GESTION D'ÉTAT (LOCALSTORAGE)
+       ======================================================================== */
+    const STORAGE_KEY = "physio_m1_flashcards_v1";
+    const GRADES = ["F", "E", "D", "C", "B", "A"]; // 0=F .. 5=A
+
+    // Construction de l'index plat des 145 cartes avec identifiant unique
+    const ALL_CARDS = [];
+    DECKS.forEach(deck => {
+      deck.cards.forEach((c, idx) => {
+        ALL_CARDS.push({
+          id: `${deck.id}_${idx}`,
+          deckId: deck.id,
+          deckName: deck.name,
+          deckIcon: deck.icon,
+          q: c.q,
+          a: c.a,
+          hint: c.hint || "",
+          mnemonic: c.mnemonic || ""
+        });
+      });
+    });
+
+    function createDefaultState() {
+      const progress = {};
+      ALL_CARDS.forEach(c => {
+        progress[c.id] = {
+          level: 0,
+          lastLevelUpSessionId: null,
+          attempts: 0,
+          failures: 0
+        };
+      });
+      return {
+        sessionCounter: 0,
+        completedSessions: 0,
+        theme: window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+        progress
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        // Fusion propre pour garantir que toutes les 145 cartes existent
+        const mergedProgress = { ...def.progress };
+        if (parsed.progress) {
+          Object.keys(def.progress).forEach(id => {
+            if (parsed.progress[id]) {
+              mergedProgress[id] = {
+                level: Math.min(5, Math.max(0, Number(parsed.progress[id].level) || 0)),
+                lastLevelUpSessionId: parsed.progress[id].lastLevelUpSessionId ?? null,
+                attempts: Number(parsed.progress[id].attempts) || 0,
+                failures: Number(parsed.progress[id].failures) || 0
+              };
+            }
+          });
+        }
+        return {
+          sessionCounter: Number(parsed.sessionCounter) || 0,
+          completedSessions: Number(parsed.completedSessions) || 0,
+          theme: parsed.theme === "dark" ? "dark" : "light",
+          progress: mergedProgress
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast("Impossible de sauvegarder dans le navigateur.");
+      }
+    }
+
+    /* ========================================================================
+       3. CALCULS DE MAÎTRISE (A À F)
+       ======================================================================== */
+    function computeDeckStats(deckId) {
+      const cards = ALL_CARDS.filter(c => c.deckId === deckId);
+      const counts = [0, 0, 0, 0, 0, 0]; // F..A
+      let sum = 0;
+      cards.forEach(c => {
+        const lvl = appState.progress[c.id].level;
+        counts[lvl]++;
+        sum += lvl;
+      });
+      const avg = cards.length ? sum / cards.length : 0;
+      const weakEF = counts[0] + counts[1]; // F ou E
+      const weakFED = counts[0] + counts[1] + counts[2]; // F, E ou D
+
+      let grade = "F";
+      let aLocked = false;
+      if (avg < 0.8) grade = "F";
+      else if (avg < 1.8) grade = "E";
+      else if (avg < 2.8) grade = "D";
+      else if (avg < 3.6) grade = "C";
+      else if (avg < 4.4) grade = "B";
+      else {
+        if (weakEF === 0) {
+          grade = "A";
+        } else {
+          grade = "B";
+          aLocked = true;
+        }
+      }
+
+      return { total: cards.length, counts, avg, weakEF, weakFED, grade, aLocked };
+    }
+
+    /* ========================================================================
+       4. RENDU DU TABLEAU DE BORD
+       ======================================================================== */
+    function renderDashboard() {
+      // Stats globales
+      let masteredAB = 0;
+      let totalLevels = 0;
+      let weakCount = 0;
+      ALL_CARDS.forEach(c => {
+        const lvl = appState.progress[c.id].level;
+        totalLevels += lvl;
+        if (lvl >= 4) masteredAB++;
+        if (lvl <= 2) weakCount++;
+      });
+      const globalPct = Math.round((totalLevels / (ALL_CARDS.length * 5)) * 100);
+
+      document.getElementById("globalStats").innerHTML = `
+        <div class="stat-card">
+          <span class="stat-label">Cartes maîtrisées (A/B)</span>
+          <span class="stat-value" style="color:var(--emerald);">${masteredAB} / ${ALL_CARDS.length}</span>
+          <span class="stat-sub">${Math.round((masteredAB / ALL_CARDS.length) * 100)} % du programme</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Progression globale</span>
+          <span class="stat-value" style="color:var(--accent);">${globalPct} %</span>
+          <span class="stat-sub">Moyenne pondérée (F → A)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Cartes à consolider (F/E/D)</span>
+          <span class="stat-value" style="color:var(--grade-E);">${weakCount}</span>
+          <span class="stat-sub">Prioritaires en révision</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Sessions complétées</span>
+          <span class="stat-value">🔥 ${appState.completedSessions}</span>
+          <span class="stat-sub">Session courante #${appState.sessionCounter}</span>
+        </div>
+      `;
+
+      // Grille des 11 dossiers
+      const grid = document.getElementById("decksGrid");
+      grid.innerHTML = DECKS.map(deck => {
+        const st = computeDeckStats(deck.id);
+        const segHtml = [5, 4, 3, 2, 1, 0].map(lvl => {
+          const pct = (st.counts[lvl] / st.total) * 100;
+          return pct > 0 ? `<div class="dist-seg seg-${GRADES[lvl]}" style="width:${pct}%" title="Niveau ${GRADES[lvl]} : ${st.counts[lvl]} carte(s)"></div>` : "";
+        }).join("");
+
+        const lockHtml = st.aLocked
+          ? `<div class="lock-alert" title="Un dossier ne peut pas obtenir A tant qu'il reste des cartes en E ou F">🔒 A bloqué : ${st.weakEF} carte(s) en E/F</div>`
+          : "";
+
+        return `
+          <article class="deck-card">
+            <div class="deck-header">
+              <div class="deck-info">
+                <div class="deck-emoji">${deck.icon}</div>
+                <div>
+                  <div class="deck-name">${deck.name}</div>
+                  <div class="deck-meta">${st.total} cartes • Moy. ${st.avg.toFixed(1)}/5</div>
+                </div>
+              </div>
+              <div class="grade-badge grade-${st.grade}" title="Note du dossier : ${st.grade}">${st.grade}</div>
+            </div>
+
+            <div class="dist-bar">${segHtml}</div>
+            <div class="dist-legend">
+              <span>A:${st.counts[5]} B:${st.counts[4]} C:${st.counts[3]}</span>
+              <span>D:${st.counts[2]} E:${st.counts[1]} F:${st.counts[0]}</span>
+            </div>
+
+            ${lockHtml}
+
+            <div class="deck-actions">
+              <button class="btn btn-primary btn-sm" onclick="startDeckSession('${deck.id}', false)">Réviser tout (${st.total})</button>
+              <button class="btn btn-sm" onclick="startDeckSession('${deck.id}', true)" ${st.weakFED === 0 ? "disabled style='opacity:0.5;cursor:not-allowed;'" : ""}>Faibles F/E/D (${st.weakFED})</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* ========================================================================
+       5. MOTEUR DE SESSION D'ÉTUDE & MAÎTRISE MULTI-SESSIONS
+       ======================================================================== */
+    let activeSession = null;
+    let lastSessionConfig = null;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startDeckSession(deckId, weakOnly) {
+      const deck = DECKS.find(d => d.id === deckId);
+      let pool = ALL_CARDS.filter(c => c.deckId === deckId);
+      if (weakOnly) {
+        pool = pool.filter(c => appState.progress[c.id].level <= 2);
+      }
+      if (pool.length === 0) {
+        showToast("Aucune carte faible (F/E/D) dans ce dossier !");
+        return;
+      }
+      const config = {
+        type: "deck",
+        deckId,
+        weakOnly,
+        title: `${deck.icon} ${deck.name}${weakOnly ? " (F/E/D)" : ""}`,
+        examMode: false,
+        cardIds: shuffle(pool.map(c => c.id))
+      };
+      launchSession(config);
+    }
+
+    function launchSession(config) {
+      lastSessionConfig = config;
+      appState.sessionCounter += 1;
+      saveState();
+
+      const sessionId = appState.sessionCounter;
+      const queue = config.cardIds.map(id => ({
+        cardId: id,
+        reinjected: false
+      }));
+
+      // Enregistre le niveau initial de chaque carte pour cette session
+      const startLevels = {};
+      config.cardIds.forEach(id => {
+        startLevels[id] = appState.progress[id].level;
+      });
+
+      activeSession = {
+        sessionId,
+        title: config.title,
+        examMode: !!config.examMode,
+        queue,
+        totalUnique: config.cardIds.length,
+        validatedIds: new Set(),
+        failedInSession: new Set(),
+        progressedIds: new Set(),
+        reinjectedCount: 0,
+        startLevels,
+        isFlipped: false,
+        hintVisible: false,
+        mnemonicVisible: true
+      };
+
+      switchView("studyView");
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      if (!activeSession || activeSession.queue.length === 0) {
+        finishSession();
+        return;
+      }
+
+      const item = activeSession.queue[0];
+      const card = ALL_CARDS.find(c => c.id === item.cardId);
+      const prog = appState.progress[card.id];
+      const grade = GRADES[prog.level];
+
+      // Reset visuel de la carte
+      activeSession.isFlipped = false;
+      activeSession.hintVisible = false;
+      activeSession.mnemonicVisible = true;
+
+      const flashcardEl = document.getElementById("flashcardEl");
+      flashcardEl.classList.remove("is-flipped");
+
+      // En-tête de session
+      document.getElementById("studySessionTitle").textContent = activeSession.title;
+      const done = activeSession.validatedIds.size;
+      const currentNum = Math.min(done + 1, activeSession.totalUnique);
+      document.getElementById("studyCounter").textContent = `${currentNum} / ${activeSession.totalUnique} (reste ${activeSession.queue.length})`;
+      document.getElementById("studyProgressFill").style.width = `${(done / activeSession.totalUnique) * 100}%`;
+
+      // Badges Recto
+      const frontDeckBadge = document.getElementById("frontDeckBadge");
+      const frontExamBadge = document.getElementById("frontExamBadge");
+      if (activeSession.examMode) {
+        frontDeckBadge.classList.add("hidden");
+        frontExamBadge.classList.remove("hidden");
+      } else {
+        frontDeckBadge.textContent = `${card.deckIcon} ${card.deckName}`;
+        frontDeckBadge.classList.remove("hidden");
+        frontExamBadge.classList.add("hidden");
+      }
+
+      document.getElementById("frontReinjectBadge").classList.toggle("hidden", !item.reinjected);
+      document.getElementById("backReinjectBadge").classList.toggle("hidden", !item.reinjected);
+
+      const frontLvl = document.getElementById("frontLevelBadge");
+      const backLvl = document.getElementById("backLevelBadge");
+      frontLvl.className = `grade-badge grade-badge-sm grade-${grade}`;
+      frontLvl.textContent = grade;
+      backLvl.className = `grade-badge grade-badge-sm grade-${grade}`;
+      backLvl.textContent = grade;
+
+      // Contenu Recto
+      document.getElementById("questionText").textContent = card.q;
+      const hintBox = document.getElementById("hintBox");
+      const btnHint = document.getElementById("btnToggleHint");
+      if (card.hint) {
+        hintBox.innerHTML = `<strong>💡 Indice :</strong> ${card.hint}`;
+        hintBox.classList.add("hidden");
+        btnHint.classList.remove("hidden");
+      } else {
+        hintBox.classList.add("hidden");
+        btnHint.classList.add("hidden");
+      }
+
+      // Contenu Verso
+      document.getElementById("backDeckBadge").textContent = `${card.deckIcon} ${card.deckName}`;
+      document.getElementById("answerText").textContent = card.a;
+
+      const mnemBox = document.getElementById("mnemonicBox");
+      const btnMnem = document.getElementById("btnToggleMnemonic");
+      if (card.mnemonic) {
+        mnemBox.innerHTML = `<strong>🧠 Mnémonique :</strong> ${card.mnemonic}`;
+        mnemBox.classList.remove("hidden");
+        btnMnem.classList.remove("hidden");
+      } else {
+        mnemBox.classList.add("hidden");
+        btnMnem.classList.add("hidden");
+      }
+
+      // Prévisualisation des changements de niveau sur les boutons
+      const drop = prog.level >= 4 ? 2 : 1;
+      const nextWrongLvl = Math.max(0, prog.level - drop);
+      document.getElementById("wrongPreviewText").textContent =
+        `${grade} → ${GRADES[nextWrongLvl]} + Réinjection`;
+
+      const canLevelUp =
+        !activeSession.failedInSession.has(card.id) &&
+        prog.lastLevelUpSessionId !== activeSession.sessionId &&
+        prog.level < 5;
+
+      if (canLevelUp) {
+        document.getElementById("rightPreviewText").textContent = `${grade} → ${GRADES[prog.level + 1]}`;
+      } else if (prog.level === 5 && !activeSession.failedInSession.has(card.id)) {
+        document.getElementById("rightPreviewText").textContent = `Maintien A`;
+      } else {
+        document.getElementById("rightPreviewText").textContent = `Consolidé (${grade})`;
+      }
+    }
+
+    function flipCard(forceState) {
+      if (!activeSession) return;
+      activeSession.isFlipped = typeof forceState === "boolean" ? forceState : !activeSession.isFlipped;
+      document.getElementById("flashcardEl").classList.toggle("is-flipped", activeSession.isFlipped);
+    }
+
+    function toggleHint() {
+      if (!activeSession) return;
+      const hintBox = document.getElementById("hintBox");
+      if (document.getElementById("btnToggleHint").classList.contains("hidden")) return;
+      activeSession.hintVisible = !activeSession.hintVisible;
+      hintBox.classList.toggle("hidden", !activeSession.hintVisible);
+    }
+
+    function toggleMnemonic() {
+      if (!activeSession) return;
+      const mnemBox = document.getElementById("mnemonicBox");
+      if (document.getElementById("btnToggleMnemonic").classList.contains("hidden")) return;
+      activeSession.mnemonicVisible = !activeSession.mnemonicVisible;
+      mnemBox.classList.toggle("hidden", !activeSession.mnemonicVisible);
+    }
+
+    function evaluateCard(isRight) {
+      if (!activeSession || !activeSession.isFlipped || activeSession.queue.length === 0) return;
+
+      const item = activeSession.queue.shift();
+      const prog = appState.progress[item.cardId];
+      prog.attempts += 1;
+
+      if (isRight) {
+        const failedEarlier = activeSession.failedInSession.has(item.cardId);
+        if (!failedEarlier && prog.lastLevelUpSessionId !== activeSession.sessionId) {
+          if (prog.level < 5) {
+            prog.level += 1;
+            activeSession.progressedIds.add(item.cardId);
+          }
+          prog.lastLevelUpSessionId = activeSession.sessionId;
+        }
+        activeSession.validatedIds.add(item.cardId);
+      } else {
+        prog.failures += 1;
+        const drop = prog.level >= 4 ? 2 : 1;
+        prog.level = Math.max(0, prog.level - drop);
+        prog.lastLevelUpSessionId = null;
+        activeSession.failedInSession.add(item.cardId);
+        activeSession.reinjectedCount += 1;
+
+        // Réinjection 2 à 3 cartes plus loin (ou à la fin)
+        const insertIdx = Math.min(activeSession.queue.length, 2 + Math.floor(Math.random() * 2));
+        activeSession.queue.splice(insertIdx, 0, {
+          cardId: item.cardId,
+          reinjected: true
+        });
+      }
+
+      saveState();
+      renderCurrentCard();
+    }
+
+    function finishSession() {
+      appState.completedSessions += 1;
+      saveState();
+
+      const firstTryOk = activeSession.totalUnique - activeSession.failedInSession.size;
+      const rate = activeSession.totalUnique ? Math.round((firstTryOk / activeSession.totalUnique) * 100) : 100;
+
+      document.getElementById("summarySubtitle").textContent =
+        `${activeSession.title} — ${activeSession.totalUnique} carte(s) révisée(s)`;
+      document.getElementById("sumSuccessRate").textContent = `${rate} %`;
+      document.getElementById("sumProgressed").textContent = activeSession.progressedIds.size;
+      document.getElementById("sumReinjected").textContent = activeSession.reinjectedCount;
+
+      activeSession = null;
+      switchView("summaryView");
+    }
+
+    /* ========================================================================
+       6. MODE ALÉATOIRE MULTI-CHAPITRES
+       ======================================================================== */
+    function openRandomModal() {
+      const list = document.getElementById("randomDeckList");
+      list.innerHTML = DECKS.map(d => {
+        const st = computeDeckStats(d.id);
+        return `
+          <label class="check-row">
+            <input type="checkbox" class="random-deck-cb" value="${d.id}" checked>
+            <span>${d.icon} ${d.name} <span style="color:var(--text-muted);">(${st.total} • ${st.grade})</span></span>
+          </label>
+        `;
+      }).join("");
+      openModal("randomModal");
+    }
+
+    function startRandomSession() {
+      const selectedDeckIds = Array.from(document.querySelectorAll(".random-deck-cb:checked")).map(cb => cb.value);
+      if (selectedDeckIds.length === 0) {
+        showToast("Sélectionnez au moins un dossier.");
+        return;
+      }
+
+      const strategy = document.querySelector('input[name="randomStrategy"]:checked').value;
+      const requestedCount = Math.max(1, parseInt(document.getElementById("randomCountInput").value, 10) || 20);
+      const examMode = document.getElementById("examModeCheckbox").checked;
+
+      let chosenIds = [];
+
+      if (strategy === "balanced") {
+        // Pioche round-robin équitable dans chaque dossier mélangé
+        const buckets = selectedDeckIds.map(dId =>
+          shuffle(ALL_CARDS.filter(c => c.deckId === dId).map(c => c.id))
+        );
+        let added = true;
+        while (chosenIds.length < requestedCount && added) {
+          added = false;
+          for (const bucket of buckets) {
+            if (bucket.length > 0 && chosenIds.length < requestedCount) {
+              chosenIds.push(bucket.pop());
+              added = true;
+            }
+          }
+        }
+        chosenIds = shuffle(chosenIds);
+      } else {
+        // Priorité aux cartes faibles : F (0), puis E (1), puis D (2), puis reste
+        const pool = ALL_CARDS.filter(c => selectedDeckIds.includes(c.deckId));
+        const byLevel = [0, 1, 2, 3, 4, 5].map(lvl =>
+          shuffle(pool.filter(c => appState.progress[c.id].level === lvl).map(c => c.id))
+        );
+        for (const group of byLevel) {
+          for (const id of group) {
+            if (chosenIds.length < requestedCount) chosenIds.push(id);
+          }
+        }
+        chosenIds = shuffle(chosenIds);
+      }
+
+      closeModal("randomModal");
+      launchSession({
+        type: "random",
+        title: `🎲 Aléatoire (${strategy === "balanced" ? "Mix équilibré" : "Priorité F/E/D"})`,
+        examMode,
+        cardIds: chosenIds
+      });
+    }
+
+    /* ========================================================================
+       7. EXPORT / IMPORT JSON, THÈME, MODALES, RACCOURCIS CLAVIER
+       ======================================================================== */
+    function exportJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `flashcards_physiopatho_m1_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Sauvegarde JSON exportée !");
+    }
+
+    function importJSON(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed.progress !== "object") {
+            throw new Error("Format invalide");
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          appState = loadState();
+          applyTheme();
+          renderDashboard();
+          showToast("Progression importée avec succès !");
+        } catch (err) {
+          showToast("Fichier JSON invalide.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      document.getElementById("btnTheme").textContent = appState.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    }
+
+    function switchView(viewId) {
+      ["dashboardView", "studyView", "summaryView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      if (viewId === "dashboardView") {
+        activeSession = null;
+        renderDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function showToast(msg) {
+      const existing = document.querySelector(".toast");
+      if (existing) existing.remove();
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    /* ========================================================================
+       8. ÉCOUTEURS D'ÉVÉNEMENTS & INITIALISATION
+       ======================================================================== */
+    document.getElementById("btnHome").addEventListener("click", () => switchView("dashboardView"));
+    document.getElementById("btnExitStudy").addEventListener("click", () => switchView("dashboardView"));
+    document.getElementById("btnSummaryHome").addEventListener("click", () => switchView("dashboardView"));
+    document.getElementById("btnRelaunchSession").addEventListener("click", () => {
+      if (lastSessionConfig) {
+        const refreshed = { ...lastSessionConfig, cardIds: shuffle(lastSessionConfig.cardIds) };
+        launchSession(refreshed);
+      }
+    });
+
+    document.getElementById("btnOpenRandom").addEventListener("click", openRandomModal);
+    document.getElementById("btnStartRandom").addEventListener("click", startRandomSession);
+    document.getElementById("btnRules").addEventListener("click", () => openModal("rulesModal"));
+    document.getElementById("btnTheme").addEventListener("click", toggleTheme);
+    document.getElementById("btnExport").addEventListener("click", exportJSON);
+    document.getElementById("btnImport").addEventListener("click", () => document.getElementById("importFileInput").click());
+    document.getElementById("importFileInput").addEventListener("change", e => {
+      if (e.target.files[0]) importJSON(e.target.files[0]);
+      e.target.value = "";
+    });
+    document.getElementById("btnReset").addEventListener("click", () => openModal("resetModal"));
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      const currentTheme = appState.theme;
+      appState = createDefaultState();
+      appState.theme = currentTheme;
+      saveState();
+      closeModal("resetModal");
+      switchView("dashboardView");
+      showToast("Progression réinitialisée.");
+    });
+
+    // Contrôles de la carte
+    document.getElementById("btnFlipCard").addEventListener("click", () => flipCard(true));
+    document.getElementById("btnFlipBack").addEventListener("click", () => flipCard(false));
+    document.getElementById("btnToggleHint").addEventListener("click", toggleHint);
+    document.getElementById("btnToggleMnemonic").addEventListener("click", toggleMnemonic);
+    document.getElementById("btnAnswerWrong").addEventListener("click", () => evaluateCard(false));
+    document.getElementById("btnAnswerRight").addEventListener("click", () => evaluateCard(true));
+
+    // Fermeture des modales
+    document.querySelectorAll("[data-close-modal]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+    });
+
+    // Interactions modale aléatoire
+    document.querySelectorAll('input[name="randomStrategy"]').forEach(r => {
+      r.addEventListener("change", () => {
+        document.getElementById("optBalanced").classList.toggle("selected", r.value === "balanced" && r.checked);
+        document.getElementById("optWeak").classList.toggle("selected", r.value === "weak" && r.checked);
+      });
+    });
+
+    document.querySelectorAll(".count-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".count-preset").forEach(b => b.classList.remove("btn-primary"));
+        btn.classList.add("btn-primary");
+        const val = parseInt(btn.dataset.count, 10);
+        document.getElementById("randomCountInput").value = val === 999 ? ALL_CARDS.length : val;
+      });
+    });
+
+    document.getElementById("btnSelectAllDecks").addEventListener("click", () => {
+      document.querySelectorAll(".random-deck-cb").forEach(cb => cb.checked = true);
+    });
+    document.getElementById("btnUnselectAllDecks").addEventListener("click", () => {
+      document.querySelectorAll(".random-deck-cb").forEach(cb => cb.checked = false);
+    });
+
+    // Raccourcis clavier globaux
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      const key = e.key.toLowerCase();
+
+      if (key === "d") {
+        e.preventDefault();
+        toggleTheme();
+        return;
+      }
+
+      if (key === "escape") {
+        const openModals = document.querySelectorAll(".modal-overlay:not(.hidden)");
+        if (openModals.length > 0) {
+          openModals.forEach(m => m.classList.add("hidden"));
+        } else if (activeSession) {
+          switchView("dashboardView");
+        }
+        return;
+      }
+
+      if (!activeSession) return;
+
+      if (e.code === "Space" || e.key === "Enter") {
+        e.preventDefault();
+        flipCard();
+      } else if (key === "h") {
+        e.preventDefault();
+        toggleHint();
+      } else if (key === "m") {
+        e.preventDefault();
+        toggleMnemonic();
+      } else if ((e.key === "1" || e.key === "ArrowLeft") && activeSession.isFlipped) {
+        e.preventDefault();
+        evaluateCard(false);
+      } else if ((e.key === "2" || e.key === "ArrowRight") && activeSession.isFlipped) {
+        e.preventDefault();
+        evaluateCard(true);
+      }
+    });
+
+    // Démarrage
+    applyTheme();
+    renderDashboard();
+  </script>
+</body>
+</html>
